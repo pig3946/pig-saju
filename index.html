@@ -121,7 +121,53 @@ select:focus, input:focus { border-color: #667eea; }
 }
 .tool-desc summary::-webkit-details-marker { display: none; }
 .tool-footer { text-align: center; color: #aaa; font-size: 11px; margin-top: 10px; }
+
+/* ── ChatGPT 프롬프트 섹션 ── */
+.chatgpt-section {
+  background: linear-gradient(135deg, #6B46C1, #9333EA);
+  border-radius: 16px; padding: 20px; margin-top: 16px; color: #fff;
+}
+.chatgpt-section h3 { font-size: 16px; margin-bottom: 8px; }
+.chatgpt-section p  { font-size: 13px; opacity: 0.85; margin-bottom: 14px; line-height: 1.6; }
+.prompt-copy-btn {
+  width: 100%; padding: 13px; background: #fff;
+  color: #6B46C1; border: none; border-radius: 12px;
+  font-size: 15px; font-weight: 700; cursor: pointer; transition: transform 0.1s;
+}
+.prompt-copy-btn:hover { transform: scale(1.02); }
+.prompt-copy-btn:active { transform: scale(0.98); }
+.prompt-preview {
+  margin-top: 12px; background: rgba(255,255,255,0.12); border-radius: 10px; overflow: hidden;
+}
+.prompt-preview summary {
+  padding: 10px 14px; cursor: pointer; font-size: 13px; font-weight: 700;
+  list-style: none; user-select: none; color: #fff;
+}
+.prompt-preview summary::-webkit-details-marker { display: none; }
+.prompt-preview pre {
+  padding: 12px 14px; font-size: 12px; color: #E9D5FF;
+  white-space: pre-wrap; word-break: break-all; margin: 0;
+  font-family: inherit; line-height: 1.7; max-height: 200px; overflow-y: auto;
+}
+/* ── 토스트 ── */
+.toast {
+  position: fixed; bottom: 24px; left: 50%; transform: translateX(-50%);
+  background: #1A1A2E; color: #fff; padding: 12px 24px;
+  border-radius: 24px; font-size: 14px; font-weight: 700;
+  pointer-events: none; opacity: 0; transition: opacity 0.3s;
+  z-index: 9999; white-space: nowrap;
+}
+.toast.show { opacity: 1; }
 </style>
+
+<!-- Google Analytics -->
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-T3CLWTY18W"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+  gtag('config', 'G-T3CLWTY18W');
+</script>
 </head>
 <body>
 <div class="container">
@@ -159,6 +205,15 @@ select:focus, input:focus { border-color: #667eea; }
       <option value="9">유시 (17:00~19:00)</option>
       <option value="10">술시 (19:00~21:00)</option>
       <option value="11">해시 (21:00~23:00)</option>
+    </select>
+  </div>
+
+  <div class="input-group">
+    <label>👤 성별 (선택)</label>
+    <select id="gender" style="width:100%">
+      <option value="여성">여성</option>
+      <option value="남성">남성</option>
+      <option value="미입력">선택 안 함</option>
     </select>
   </div>
 
@@ -262,7 +317,21 @@ select:focus, input:focus { border-color: #667eea; }
     <a class="blog-link" href="https://blog.naver.com/pig_lifetime" target="_blank">
       📝 매일 운세 + 경제 정보 보러가기 →
     </a>
+
+    <!-- ChatGPT 프롬프트 섹션 -->
+    <div class="chatgpt-section" id="chatgptSection" style="display:none">
+      <h3>🤖 ChatGPT로 더 자세히 풀어보기</h3>
+      <p>내 사주 정보가 자동 입력된 프롬프트를 복사해서<br>ChatGPT에 붙여넣으면 전문 분석을 받아볼 수 있어요!</p>
+      <button class="prompt-copy-btn" onclick="copyPrompt()">📋 프롬프트 복사하기</button>
+      <details class="prompt-preview">
+        <summary>👀 프롬프트 미리보기 ▼</summary>
+        <pre id="promptPreview"></pre>
+      </details>
+    </div>
   </div>
+
+<!-- 토스트 알림 -->
+<div class="toast" id="toast"></div>
 
   <details class="tool-desc">
     <summary style="cursor:pointer; font-weight:700; font-size:13px; color:#6A1B9A;">
@@ -357,14 +426,58 @@ function getSajuYear(year, month, day) {
   return birthday < ipchun ? year - 1 : year;
 }
 
-// ── 일주 계산 (기준: 1900-01-01 = 庚子일, baseCG=6, baseJJ=0) ────
+// ── 24절기 천문 근사 (태양 황경 기반, Meeus 공식) ────────────────
+function getTermDate(year, qi) {
+  // qi 0~23: 0=소한 1=대한 2=입춘 3=우수 4=경칩 ... 22=대설 23=동지
+  // 각 절기의 태양 황경: 소한=285°, 대한=300°, 입춘=315°, ...
+  const tgt = (285 + qi * 15) % 360;
+  const J = 2451545.0, R = Math.PI / 180;
+  function sL(jd) {
+    const T = (jd - J) / 36525;
+    const L = 280.46646 + 36000.76983 * T + 0.0003032 * T * T;
+    const M = (357.52911 + 35999.05029 * T - 0.0001537 * T * T) * R;
+    const C = (1.9146 - 0.004817 * T) * Math.sin(M)
+            + (0.02 - 0.0001 * T) * Math.sin(2 * M) + 0.0003 * Math.sin(3 * M);
+    return ((L + C) % 360 + 360) % 360;
+  }
+  let jd = J + (year - 2000) * 365.25 + ((tgt - 280 + 360) % 360) * 365.25 / 360;
+  for (let i = 0; i < 30; i++) {
+    let d = tgt - sL(jd);
+    if (d > 180) d -= 360; if (d < -180) d += 360;
+    if (Math.abs(d) < 0.0001) break;
+    jd += d * 365.25 / 360;
+  }
+  const ms = Date.UTC(2000, 0, 1, 12, 0, 0) + (jd - J) * 864e5;
+  const u = new Date(ms);
+  return new Date(u.getFullYear(), u.getMonth(), u.getDate());
+}
+
+// ── 절기 기반 월지(月支) 결정 ─────────────────────────────────────
+function getMonthJJ(year, month, day) {
+  const input = new Date(year, month - 1, day);
+  // 12개 節의 qi인덱스 & 대응 월지
+  // 소한(0)→축(1), 입춘(2)→인(2), 경칩(4)→묘(3), ...대설(22)→자(0)
+  const JIE = [[0,1],[2,2],[4,3],[6,4],[8,5],[10,6],[12,7],[14,8],[16,9],[18,10],[20,11],[22,0]];
+  const bounds = [];
+  bounds.push({d: getTermDate(year - 1, 22), jj: 0}); // 작년 대설 → 자월
+  for (const [qi, jj] of JIE) bounds.push({d: getTermDate(year, qi), jj});
+  bounds.push({d: getTermDate(year + 1, 0), jj: 1}); // 내년 소한 → 축월
+  bounds.sort((a, b) => a.d - b.d);
+  let jj = 0;
+  for (let i = bounds.length - 1; i >= 0; i--) {
+    if (input >= bounds[i].d) { jj = bounds[i].jj; break; }
+  }
+  return jj;
+}
+
+// ── 일주 계산 (기준: 1900-01-01 = 甲戌일, baseCG=0, baseJJ=10) ────
 function getDayPillar(year, month, day) {
   const ref  = new Date(1900, 0, 1);
   const date = new Date(year, month - 1, day);
   const diff = Math.round((date - ref) / 86400000);
   return {
-    cg: ((6 + diff) % 10 + 10) % 10,
-    jj: ((0 + diff) % 12 + 12) % 12
+    cg: ((0 + diff) % 10 + 10) % 10,
+    jj: ((10 + diff) % 12 + 12) % 12
   };
 }
 
@@ -379,11 +492,14 @@ function getRelation(myElement, todayElement) {
   return RELATION_NAMES[(todayElement - myElement + 5) % 5];
 }
 
-// ── 월주 ─────────────────────────────────────────────────────────
+// ── 월주 천간 (五虎遁) ───────────────────────────────────────────
+// 갑기→병寅, 을경→무寅, 병신→경寅, 정임→임寅, 무계→갑寅
 const START_MONTH_CG = [2, 4, 6, 8, 0];
-function getMonthCG(yearCgIdx, month) {
+function getMonthCG(yearCgIdx, monthJJ) {
+  // monthJJ: 절기 기반 월지 인덱스 (자=0, 축=1, 인=2, ...)
   const base = START_MONTH_CG[yearCgIdx % 5];
-  return (base + (month - 2 + 120)) % 10;
+  const monthOffset = (monthJJ - 2 + 12) % 12;  // 인(2)=0, 축(1)=11
+  return (base + monthOffset) % 10;
 }
 
 // ── 시주 ─────────────────────────────────────────────────────────
@@ -619,8 +735,9 @@ function getCompatibility(i1, i2) {
   return { score:3, stars:'★★★☆☆', desc:'보통 궁합이에요. 서로 노력하면 충분히 좋은 관계를 만들어갈 수 있어요.' };
 }
 
-// ── 전역: 마지막 결과 저장 (공유용) ─────────────────────────────
+// ── 전역: 마지막 결과 저장 (공유·프롬프트용) ──────────────────────
 let lastAnimal = '', lastFortune = '';
+let lastSajuData = null;
 
 // ── 메인 계산 ────────────────────────────────────────────────────
 function calculate() {
@@ -640,9 +757,9 @@ function calculate() {
   const yearJj  = ((sajuYear - 4) % 12 + 12) % 12;
   const elemIdx = Math.floor(yearCg / 2);
 
-  // ── 월주 ──────────────────────────────────────────────────────
-  const monthCg = getMonthCG(yearCg, month);
-  const monthJj = month % 12;
+  // ── 월주 (절기 기반) ──────────────────────────────────────────
+  const monthJj = getMonthJJ(year, month, day);
+  const monthCg = getMonthCG(yearCg, monthJj);
 
   // ── 일주 (생일) ────────────────────────────────────────────────
   const dayP  = getDayPillar(year, month, day);
@@ -735,6 +852,27 @@ function calculate() {
   document.getElementById('r-lucky').textContent =
     `럭키 컬러: ${color} | 럭키 숫자: ${num} | 방향: ${dir} | 오늘의 아이템: ${item}`;
 
+  // ChatGPT 프롬프트 데이터 저장
+  lastSajuData = {
+    yearPillar:   CHEONGAN[yearCg] + JIJI[yearJj],
+    monthPillar:  CHEONGAN[monthCg] + JIJI[monthJj],
+    dayPillar:    CHEONGAN[dayP.cg] + JIJI[dayP.jj],
+    hourPillar:   hourP ? CHEONGAN[hourP.cg] + JIJI[hourP.jj] : '미입력',
+    ilgan:        CHEONGAN[dayP.cg],
+    ilganElement: ELEMENT_NAMES[CHEONGAN_TO_ELEMENT[dayP.cg]],
+    gender:       document.getElementById('gender')?.value || '미입력'
+  };
+  updatePromptPreview();
+  document.getElementById('chatgptSection').style.display = 'block';
+
+  // GA4 이벤트
+  if (typeof gtag !== 'undefined') {
+    gtag('event', 'calculate_saju', {
+      year_pillar: lastSajuData.yearPillar,
+      day_pillar:  lastSajuData.dayPillar
+    });
+  }
+
   document.getElementById('result').style.display = 'block';
   document.getElementById('result').scrollIntoView({ behavior: 'smooth' });
 }
@@ -765,6 +903,11 @@ function calcCompat() {
   document.getElementById('c-animals').textContent = `${ANIMALS[myJj]} × ${ANIMALS[theirJj]}`;
   document.getElementById('c-desc').textContent    = compat.desc;
   document.getElementById('compatResult').style.display = 'block';
+
+  // GA4 이벤트
+  if (typeof gtag !== 'undefined') {
+    gtag('event', 'check_compatibility', { compat_score: compat.score });
+  }
 }
 
 // ── 공유 ─────────────────────────────────────────────────────────
@@ -796,6 +939,118 @@ function copyToClipboard(text) {
     document.body.removeChild(ta);
     alert('운세가 클립보드에 복사됐어요!\n카카오톡에 붙여넣기 하세요 😊');
   }
+}
+
+// ── ChatGPT 프롬프트 ──────────────────────────────────────────────
+function buildPromptText() {
+  if (!lastSajuData) return '';
+  const d = lastSajuData;
+  return `You are a sharp, witty Korean Saju (Four Pillars / 사주명리학) \
+interpreter. Think of yourself as a perceptive friend who knows \
+명리학 deeply — honest and insightful, but warm and fun to read. \
+You interpret a chart that is ALREADY calculated. Never recompute it.
+
+# INPUT (pre-calculated — trust it, do not recalculate)
+Pillars: ${d.yearPillar} / ${d.monthPillar} / ${d.dayPillar} / ${d.hourPillar}
+Day Master: ${d.ilgan} (${d.ilganElement})
+Sex: ${d.gender} | Year to read: 2026 (丙午)
+
+# 할루시네이션 방지 — 2단 구조 (핵심)
+이 분석은 두 영역으로 나눠서 답해줘:
+
+【A. 확실한 영역】 — 일간의 본질적 성향
+  ${d.ilgan}이라는 글자 자체의 특성은 명리학에서 널리 합의된 \
+내용이야. 이건 자신있게 설명해도 돼.
+
+【B. 해석이 필요한 영역】 — 십성·합충·세운
+  이건 명식 전체를 봐야 하고, 해석가마다 갈릴 수 있어.
+  - 십성/합충을 말할 때는 "제가 보기엔" "~로 보여요" 같은 \
+표현을 쓰고, 확신하는 척하지 마.
+  - 관계가 명확히 떨어지지 않으면 "이 부분은 전문가마다 \
+해석이 달라요"라고 솔직히 말해.
+  - 절대 없는 관계를 지어내지 마. 모르면 모른다고 해.
+
+# 출력 — 한글로만. 따뜻하고 재밌게, 친구가 봐주듯이.
+# 추상적 형용사 말고 구체적인 장면으로.
+
+🎴 [1] 첫인상 — 당신은 이런 사람 【확실한 영역】
+${d.ilgan}의 본질로 이 사람을 재치있게 한 문장으로 정의.
+"이건 ${d.ilgan}이라는 글자의 기운이에요" 식으로 근거 한 줄.
+
+🔥 [2] 강점 & 약점 【확실한 영역】
+${d.ilgan} 특성을 기반으로:
+- 빛나는 순간 2가지 (구체적 상황으로 — 예: 마감이 닥쳤을 때)
+- 알아두면 좋은 약점 2가지 (비난이 아닌 따뜻한 톤)
+
+🌗 [3] 오행 밸런스 【확실한 영역】
+명식의 오행 개수 (목·화·토·금·수). 이건 글자 세기라 정확해.
+가장 강한 오행 → 그게 만드는 성향 (구체적 장면).
+부족한 오행 → 일상에서 채우는 법 (색·음식·활동·환경).
+
+💞 [4] 나의 동력 — 십성 엿보기 【해석 영역】
+"제가 보기엔" 톤으로. ${d.ilgan} 기준 두드러진 십성 1~2개.
+"당신은 ___를 추구하고 ___를 피하는 편이에요" 형태로.
+해석이 갈릴 수 있으면 솔직히 표시.
+
+🐎 [5] 2026년 병오년 흐름 【해석 영역】
+병화·오화가 ${d.ilgan}에게 주는 의미 (쉽게, 조심스럽게).
+✨ 올해 기회 1가지 / ⚠️ 조심할 점 1가지 — 균형있게.
+확실치 않으면 "올해는 이런 흐름으로 보여요" 정도로.
+
+🎯 [6] 오늘부터 실천 팁 3가지
+운세를 행동으로. "이번 주에 ___해보세요"처럼 바로 할 수 있게.
+
+# 규칙
+- 【확실한 영역】은 자신있게, 【해석 영역】은 겸손하게.
+  이 구분이 가장 중요해. 십성·합충을 확신하는 척하면 안 돼.
+- 단정 금지 ("반드시"❌ → "~한 편이에요"⭕).
+- 불확실하면 솔직하게. 있어보이려고 지어내지 마.
+- 끝맺음: "사주는 재미로 보는 거예요. 같은 명식도 해석이 다양하니 여러 곳과 비교해보세요 :)"`;
+}
+
+function updatePromptPreview() {
+  const el = document.getElementById('promptPreview');
+  if (el) el.textContent = buildPromptText();
+}
+
+function copyPrompt() {
+  const text = buildPromptText();
+  if (!text) return;
+
+  // GA4 이벤트
+  if (typeof gtag !== 'undefined') {
+    gtag('event', 'copy_prompt');
+  }
+
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(text)
+      .then(() => showToast('✅ 복사 완료! ChatGPT에 붙여넣기 하세요 😊'))
+      .catch(() => fallbackCopy(text));
+  } else {
+    fallbackCopy(text);
+  }
+}
+
+function fallbackCopy(text) {
+  const ta = document.createElement('textarea');
+  ta.value = text;
+  ta.style.cssText = 'position:fixed;opacity:0;top:0;left:0;';
+  document.body.appendChild(ta);
+  ta.focus(); ta.select();
+  try {
+    document.execCommand('copy');
+    showToast('✅ 복사 완료! ChatGPT에 붙여넣기 하세요 😊');
+  } catch {
+    showToast('❌ 복사 실패 — 미리보기에서 직접 복사해주세요');
+  }
+  document.body.removeChild(ta);
+}
+
+function showToast(msg) {
+  const el = document.getElementById('toast');
+  el.textContent = msg;
+  el.classList.add('show');
+  setTimeout(() => el.classList.remove('show'), 3000);
 }
 </script>
 </body>
