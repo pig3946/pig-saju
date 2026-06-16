@@ -4,57 +4,100 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>오늘의 사주 운세 — 피그의 일상정리</title>
+<link rel="stylesheet" as="style" crossorigin
+  href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css" />
 <style>
+/* ── 디자인 토큰 ──────────────────────────────────────────────────── */
+:root {
+  --primary:        #7C3AED;
+  --primary-dark:   #5B21B6;
+  --primary-light:  #F5F3FF;
+  --primary-border: #DDD6FE;
+
+  --text:       #1F2937;
+  --text-sub:   #6B7280;
+  --text-faint: #9CA3AF;
+
+  --surface: #FFFFFF;
+  --bg:      #FAFAFB;
+  --border:  #E5E7EB;
+
+  --warn-bg:    #FFF8E1;
+  --warn-line:  #F59E0B;
+
+  --sp-1: 8px;  --sp-2: 16px;  --sp-3: 24px;  --sp-4: 32px;
+
+  --radius:    12px;
+  --radius-sm: 8px;
+  --shadow:    0 2px 8px rgba(124,58,237,0.08);
+  --shadow-md: 0 4px 16px rgba(124,58,237,0.14);
+}
+
+/* ── 리셋 / 기본 ──────────────────────────────────────────────────── */
 * { box-sizing: border-box; margin: 0; padding: 0; }
 body {
-  font-family: 'Noto Sans KR', 'Apple SD Gothic Neo', sans-serif;
-  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  font-family: 'Pretendard', 'Pretendard Variable', -apple-system,
+    BlinkMacSystemFont, system-ui, 'Malgun Gothic', sans-serif;
+  background: linear-gradient(135deg, var(--primary) 0%, var(--primary-dark) 100%);
   min-height: 100vh; padding: 20px;
   display: flex; justify-content: center; align-items: flex-start;
 }
 .container {
-  background: #fff; border-radius: 20px; padding: 32px;
+  background: var(--surface); border-radius: 20px; padding: var(--sp-4);
   max-width: 520px; width: 100%; margin-top: 20px;
   box-shadow: 0 20px 60px rgba(0,0,0,0.18);
 }
-h1 { font-size: 22px; text-align: center; margin-bottom: 8px; }
-.subtitle { text-align: center; color: #888; font-size: 13px; margin-bottom: 24px; }
-.input-group { margin-bottom: 16px; }
-.input-group label { display: block; font-size: 14px; font-weight: 700; margin-bottom: 6px; color: #333; }
-.input-row { display: flex; gap: 8px; }
+h1 { font-size: 22px; text-align: center; margin-bottom: var(--sp-1); color: var(--text); }
+.subtitle { text-align: center; color: var(--text-sub); font-size: 13px; margin-bottom: var(--sp-3); }
+
+/* ── 입력 폼 ──────────────────────────────────────────────────────── */
+.input-group { margin-bottom: var(--sp-2); }
+.input-group label {
+  display: block; font-size: 14px; font-weight: 700; margin-bottom: 6px; color: var(--text);
+}
+.input-row { display: flex; gap: var(--sp-1); }
 select, input[type="number"] {
-  flex: 1; padding: 12px; border: 2px solid #e0e0e0; border-radius: 10px;
-  font-size: 16px; outline: none; transition: border 0.2s; background: #fff;
+  flex: 1; padding: 12px; border: 2px solid var(--border); border-radius: var(--radius-sm);
+  font-size: 16px; outline: none; transition: border-color 0.2s;
+  background: var(--surface); color: var(--text);
 }
-select:focus, input:focus { border-color: #667eea; }
+select:focus, input:focus { border-color: var(--primary); }
+
+/* ── 버튼 ─────────────────────────────────────────────────────────── */
 .btn {
-  width: 100%; padding: 14px; background: linear-gradient(135deg, #667eea, #764ba2);
-  color: #fff; border: none; border-radius: 12px; font-size: 16px;
-  font-weight: 700; cursor: pointer; margin-top: 12px; transition: transform 0.1s;
+  width: 100%; padding: 14px; min-height: 44px;
+  background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+  color: #fff; border: none; border-radius: var(--radius);
+  font-size: 16px; font-weight: 700; cursor: pointer; margin-top: var(--sp-2);
+  transition: opacity 0.2s, transform 0.1s;
+  box-shadow: var(--shadow);
 }
-.btn:hover { transform: scale(1.02); }
-.btn:active { transform: scale(0.98); }
+.btn:hover { opacity: 0.9; }
+.btn:active { transform: scale(0.98); opacity: 1; }
 .btn-outline {
-  width: 100%; padding: 12px; background: #fff;
-  color: #667eea; border: 2px solid #667eea; border-radius: 12px;
-  font-size: 15px; font-weight: 700; cursor: pointer; margin-top: 10px;
-  transition: all 0.2s;
+  width: 100%; padding: 12px; min-height: 44px;
+  background: var(--surface); color: var(--primary);
+  border: 2px solid var(--primary); border-radius: var(--radius);
+  font-size: 15px; font-weight: 700; cursor: pointer; margin-top: var(--sp-1);
+  transition: background 0.2s;
 }
-.btn-outline:hover { background: #f0f0ff; }
-.result { display: none; margin-top: 24px; }
+.btn-outline:hover { background: var(--primary-light); }
+
+/* ── 결과 영역 ────────────────────────────────────────────────────── */
+.result { display: none; margin-top: var(--sp-3); }
 
 /* 카드 기본 */
 .result-card {
-  border-radius: 14px; padding: 18px 20px; margin-bottom: 12px;
+  border-radius: var(--radius); padding: var(--sp-2) var(--sp-3); margin-bottom: var(--sp-2);
+  border: 1px solid transparent;
 }
-.result-card h3 { font-size: 15px; margin-bottom: 8px; font-weight: 700; }
-.result-card p { font-size: 14px; line-height: 1.85; }
+.result-card h3 { font-size: 15px; margin-bottom: var(--sp-1); font-weight: 700; }
+.result-card p  { font-size: 14px; line-height: 1.85; }
 
-/* 카드별 색상 */
+/* ── 카드 색상 — 오행 의미색 완전 보존 ──────────────────────────── */
 .card-animal  { background: #FFF8E1; color: #5D4037; }
 .card-element { background: #E8F5E9; color: #2E7D32; }
-.card-star    { background: linear-gradient(135deg, #667eea22, #764ba222);
-                border: 2px solid #667eea44; }
+.card-star    { background: var(--primary-light); border: 2px solid var(--primary-border); }
 .card-flow    { background: #FFF8E1; border-left: 4px solid #FFA000; color: #3E2723; }
 .card-fortune { background: linear-gradient(135deg, #E8EAF6, #EDE7F6);
                 border-left: 4px solid #5C6BC0; }
@@ -64,100 +107,119 @@ select:focus, input:focus { border-color: #667eea; }
 .card-work    { background: #FFF3E0; color: #BF360C; }
 .card-lucky   { background: #F3E5F5; color: #4A148C; }
 
-/* 별점 */
-.stars { font-size: 22px; letter-spacing: 3px; }
-.star-score { font-size: 13px; color: #666; margin-top: 4px; }
+/* ── 별점 ────────────────────────────────────────────────────────── */
+.stars      { font-size: 22px; letter-spacing: 3px; }
+.star-score { font-size: 13px; color: var(--text-sub); margin-top: 4px; }
 
-/* 입춘 안내 */
+/* ── 입춘 안내 박스 ───────────────────────────────────────────────── */
 .ipchun-note {
-  background: #FFF3E0; border: 1px solid #FFB74D;
-  border-radius: 10px; padding: 12px 16px; margin-bottom: 12px;
-  font-size: 13px; color: #E65100; line-height: 1.7;
+  background: var(--warn-bg); border: 1px solid var(--warn-line);
+  border-radius: var(--radius-sm); padding: var(--sp-2);
+  margin-bottom: var(--sp-2); font-size: 13px; color: #B45309; line-height: 1.7;
 }
 
-/* 사주 4주 */
+/* ── 사주 4주 ────────────────────────────────────────────────────── */
 .pillars {
   display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px;
-  margin: 10px 0 4px;
+  margin: var(--sp-1) 0 4px;
 }
 .pillar {
-  background: #f8f9fa; border-radius: 8px; padding: 8px 4px;
-  text-align: center; font-size: 12px; color: #555;
+  background: var(--bg); border: 1px solid var(--border);
+  border-radius: var(--radius-sm); padding: var(--sp-1) 4px;
+  text-align: center; font-size: 12px; color: var(--text-sub);
 }
-.pillar .pillar-label { font-size: 10px; color: #aaa; margin-bottom: 3px; }
-.pillar .pillar-val { font-size: 15px; font-weight: 700; color: #333; }
+.pillar .pillar-label { font-size: 10px; color: var(--text-faint); margin-bottom: 3px; }
+.pillar .pillar-val   { font-size: 15px; font-weight: 700; color: var(--text); }
 
-/* 궁합 섹션 */
-.compat-section { display: none; margin-top: 20px; border-top: 1px solid #eee; padding-top: 20px; }
+/* ── 궁합 ────────────────────────────────────────────────────────── */
+.compat-section {
+  display: none; margin-top: var(--sp-3);
+  border-top: 1px solid var(--border); padding-top: var(--sp-3);
+}
 .compat-result {
   background: linear-gradient(135deg, #fff8e1, #fce4ec);
-  border-radius: 12px; padding: 16px; margin-top: 12px; display: none;
+  border-radius: var(--radius); padding: var(--sp-2); margin-top: var(--sp-2); display: none;
 }
 .compat-stars { font-size: 24px; letter-spacing: 4px; }
-.compat-desc { font-size: 14px; color: #555; margin-top: 6px; line-height: 1.7; }
+.compat-desc  { font-size: 14px; color: var(--text-sub); margin-top: 6px; line-height: 1.7; }
 
-/* 공유 버튼 */
+/* ── 공유·링크 버튼 (브랜드색 유지) ─────────────────────────────── */
 .share-btn {
-  width: 100%; padding: 13px; background: #FEE500;
-  color: #3A1D1D; border: none; border-radius: 12px;
-  font-size: 15px; font-weight: 700; cursor: pointer; margin-top: 10px;
-  display: flex; align-items: center; justify-content: center; gap: 8px;
-  transition: transform 0.1s;
+  width: 100%; padding: 13px; min-height: 44px; background: #FEE500;
+  color: #3A1D1D; border: none; border-radius: var(--radius);
+  font-size: 15px; font-weight: 700; cursor: pointer; margin-top: var(--sp-1);
+  display: flex; align-items: center; justify-content: center; gap: var(--sp-1);
+  transition: opacity 0.2s;
 }
-.share-btn:hover { transform: scale(1.02); }
+.share-btn:hover { opacity: 0.88; }
 .blog-link {
-  display: block; text-align: center; margin-top: 10px; padding: 13px;
-  background: #03C75A; color: #fff; border-radius: 12px;
+  display: block; text-align: center; margin-top: var(--sp-1); padding: 13px;
+  min-height: 44px; line-height: 1.4;
+  background: #03C75A; color: #fff; border-radius: var(--radius);
   text-decoration: none; font-weight: 700; font-size: 15px;
 }
+
+/* ── 도구 설명 accordion ──────────────────────────────────────────── */
 .tool-desc {
-  background: linear-gradient(135deg, #F3E5F5, #E1BEE7);
-  border: 1px solid #CE93D8; border-radius: 14px;
-  padding: 14px 18px; margin-top: 20px;
+  background: var(--primary-light); border: 1px solid var(--primary-border);
+  border-radius: var(--radius); padding: var(--sp-2); margin-top: var(--sp-3);
 }
 .tool-desc summary {
-  cursor: pointer; font-weight: 700; font-size: 13px; color: #6A1B9A;
+  cursor: pointer; font-weight: 700; font-size: 13px; color: var(--primary);
   list-style: none; user-select: none;
 }
 .tool-desc summary::-webkit-details-marker { display: none; }
-.tool-footer { text-align: center; color: #aaa; font-size: 11px; margin-top: 10px; }
+.tool-footer { text-align: center; color: var(--text-faint); font-size: 11px; margin-top: var(--sp-1); }
 
-/* ── ChatGPT 프롬프트 섹션 ── */
+/* ── ChatGPT 프롬프트 섹션 ────────────────────────────────────────── */
 .chatgpt-section {
-  background: linear-gradient(135deg, #6B46C1, #9333EA);
-  border-radius: 16px; padding: 20px; margin-top: 16px; color: #fff;
+  background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+  border-radius: var(--radius); padding: var(--sp-3); margin-top: var(--sp-2);
+  color: #fff; box-shadow: var(--shadow-md);
 }
-.chatgpt-section h3 { font-size: 16px; margin-bottom: 8px; }
-.chatgpt-section p  { font-size: 13px; opacity: 0.85; margin-bottom: 14px; line-height: 1.6; }
+.chatgpt-section h3 { font-size: 16px; margin-bottom: var(--sp-1); }
+.chatgpt-section p  { font-size: 13px; opacity: 0.85; margin-bottom: var(--sp-2); line-height: 1.6; }
 .prompt-copy-btn {
-  width: 100%; padding: 13px; background: #fff;
-  color: #6B46C1; border: none; border-radius: 12px;
-  font-size: 15px; font-weight: 700; cursor: pointer; transition: transform 0.1s;
+  width: 100%; padding: 13px; min-height: 44px;
+  background: var(--surface); color: var(--primary);
+  border: none; border-radius: var(--radius);
+  font-size: 15px; font-weight: 700; cursor: pointer; transition: opacity 0.2s;
 }
-.prompt-copy-btn:hover { transform: scale(1.02); }
-.prompt-copy-btn:active { transform: scale(0.98); }
+.prompt-copy-btn:hover  { opacity: 0.9; }
+.prompt-copy-btn:active { opacity: 0.8; }
 .prompt-preview {
-  margin-top: 12px; background: rgba(255,255,255,0.12); border-radius: 10px; overflow: hidden;
+  margin-top: var(--sp-2); background: rgba(255,255,255,0.12);
+  border-radius: var(--radius-sm); overflow: hidden;
 }
 .prompt-preview summary {
-  padding: 10px 14px; cursor: pointer; font-size: 13px; font-weight: 700;
+  padding: var(--sp-1) var(--sp-2); cursor: pointer; font-size: 13px; font-weight: 700;
   list-style: none; user-select: none; color: #fff;
 }
 .prompt-preview summary::-webkit-details-marker { display: none; }
 .prompt-preview pre {
-  padding: 12px 14px; font-size: 12px; color: #E9D5FF;
+  padding: var(--sp-2); font-size: 12px; color: #E9D5FF;
   white-space: pre-wrap; word-break: break-all; margin: 0;
   font-family: inherit; line-height: 1.7; max-height: 200px; overflow-y: auto;
 }
-/* ── 토스트 ── */
+
+/* ── 토스트 ───────────────────────────────────────────────────────── */
 .toast {
-  position: fixed; bottom: 24px; left: 50%; transform: translateX(-50%);
-  background: #1A1A2E; color: #fff; padding: 12px 24px;
+  position: fixed; bottom: var(--sp-3); left: 50%; transform: translateX(-50%);
+  background: var(--text); color: #fff; padding: 12px 24px;
   border-radius: 24px; font-size: 14px; font-weight: 700;
   pointer-events: none; opacity: 0; transition: opacity 0.3s;
   z-index: 9999; white-space: nowrap;
 }
 .toast.show { opacity: 1; }
+
+/* ── 모바일 안전 (360px) ──────────────────────────────────────────── */
+@media (max-width: 400px) {
+  .container { padding: var(--sp-3); }
+  .pillars { gap: 4px; }
+  .pillar .pillar-val { font-size: 13px; }
+  .result-card { padding: var(--sp-2); }
+  .chatgpt-section { padding: var(--sp-2); }
+}
 </style>
 
 <!-- Google Analytics -->
@@ -334,7 +396,7 @@ select:focus, input:focus { border-color: #667eea; }
 <div class="toast" id="toast"></div>
 
   <details class="tool-desc">
-    <summary style="cursor:pointer; font-weight:700; font-size:13px; color:#6A1B9A;">
+    <summary>
       🛠️ 이 운세 계산기는 어떻게 작동하나요? ▼
     </summary>
     <div style="padding:12px; font-size:12px; color:#666; line-height:1.8;">
