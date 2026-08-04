@@ -469,12 +469,14 @@ select { appearance: none; background-image:
 
 // ── 블로그 회수 링크 (URL 확정된 것만 노출) ───────────────────
 // fortuneList: 태그 목록 — 실호출로 글 존재 확인함(2026-08-04)
-// ilju / gptGuide: 해당 글이 아직 없어 빈 문자열 → 링크 자동 숨김.
-//                  글이 생기면 여기에 URL만 넣으면 바로 노출된다.
+// gptGuide:    "AI 사주 제대로 보는 법" — 실호출 확인(2026-08-04)
+// ilju:        일주별 글이 아직 없어 빈 문자열 → 링크 자동 숨김.
+//              글이 생기면 여기에 URL만 넣으면 바로 노출된다.
+//              (일주명이 뒤에 붙는 형태를 가정 — 예: '.../PostList...?tagName=' )
 const BLOG_LINKS = {
   fortuneList: 'https://blog.naver.com/PostListByTagName.naver?blogId=pig_lifetime&tagName=%EC%98%A4%EB%8A%98%EC%9D%98%EC%9A%B4%EC%84%B8',
   ilju:        '',
-  gptGuide:    ''
+  gptGuide:    'https://blog.naver.com/pig_lifetime/224317701324'
 };
 
 // ── 천간·지지·띠 ─────────────────────────────────────────────────
