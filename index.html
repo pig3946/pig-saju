@@ -42,6 +42,9 @@
 }
 
 * { box-sizing: border-box; }
+/* hidden 속성은 어떤 author display 규칙보다 우선해야 한다.
+   .links a{display:flex}가 [hidden]을 덮어써서 숨긴 링크가 그대로 보이던 버그 수정. */
+[hidden] { display: none !important; }
 html { -webkit-text-size-adjust: 100%; }
 body {
   margin: 0;
@@ -407,14 +410,19 @@ select { appearance: none; background-image:
       <h2 class="h2">더 알아보기</h2>
 
       <div class="oheng">
-        <div class="oheng-head">띠 오행 <span id="r-element"></span> <span style="font-weight:400;color:var(--ink-mute);font-size:12.5px">· 연주 기준</span></div>
+        <div class="oheng-head">오행은 기준에 따라 둘로 봅니다</div>
+        <p class="oheng-desc" style="margin-bottom:8px">
+          <b style="color:var(--cobalt)">일간 기준 <span id="r-element-day"></span></b> &mdash; 나 자신을 나타내는 오행<br>
+          <b>연주(띠) 기준 <span id="r-element"></span></b> &mdash; 태어난 해의 오행
+        </p>
         <p class="oheng-desc" id="r-element-desc"></p>
         <p class="oheng-desc" id="r-factors" style="margin-top:6px"></p>
       </div>
 
       <nav class="links">
-        <a id="r-ilju-link" href="https://blog.naver.com/pig_lifetime" target="_blank" rel="noopener">내 일주 자세히 보기</a>
-        <a href="https://blog.naver.com/pig_lifetime" target="_blank" rel="noopener">오늘의 운세 전체 보기</a>
+        <!-- 일주별 글이 아직 없어 기본 숨김. BLOG_LINKS.ilju 에 URL을 넣으면 자동 노출된다. -->
+        <a id="r-ilju-link" href="#" target="_blank" rel="noopener" hidden>내 일주 자세히 보기</a>
+        <a id="r-fortune-link" href="#" target="_blank" rel="noopener">오늘의 운세 전체 보기</a>
       </nav>
 
       <div class="basis">
@@ -442,6 +450,10 @@ select { appearance: none; background-image:
           내 사주가 채워진 프롬프트를 복사해 ChatGPT에 붙여넣으면 더 긴 해석을 받을 수 있어요.
         </p>
         <button class="btn-ghost sm" type="button" onclick="copyPrompt()">프롬프트 복사</button>
+        <p style="margin:10px 0 0;font-size:13px">
+          <a id="r-gpt-link" href="#" target="_blank" rel="noopener"
+             style="color:var(--cobalt);font-weight:600" hidden>프롬프트 활용법은 여기에 정리해뒀어요 &rarr;</a>
+        </p>
         <pre id="promptPreview" style="white-space:pre-wrap;font-size:11.5px;color:var(--ink-sub);background:var(--bg);padding:12px;border-radius:6px;max-height:180px;overflow:auto;margin-top:10px"></pre>
       </details>
     </section>
@@ -454,6 +466,17 @@ select { appearance: none; background-image:
 
 
 <script>
+
+// ── 블로그 회수 링크 (URL 확정된 것만 노출) ───────────────────
+// fortuneList: 태그 목록 — 실호출로 글 존재 확인함(2026-08-04)
+// ilju / gptGuide: 해당 글이 아직 없어 빈 문자열 → 링크 자동 숨김.
+//                  글이 생기면 여기에 URL만 넣으면 바로 노출된다.
+const BLOG_LINKS = {
+  fortuneList: 'https://blog.naver.com/PostListByTagName.naver?blogId=pig_lifetime&tagName=%EC%98%A4%EB%8A%98%EC%9D%98%EC%9A%B4%EC%84%B8',
+  ilju:        '',
+  gptGuide:    ''
+};
+
 // ── 천간·지지·띠 ─────────────────────────────────────────────────
 const CHEONGAN = ['갑','을','병','정','무','기','경','신','임','계'];
 const JIJI     = ['자','축','인','묘','진','사','오','미','신','유','술','해'];
@@ -895,7 +918,15 @@ function calculate() {
     `${['차분하게 쌓아가는','열정이 앞서는','묵묵히 버티는','맺고 끊는','유연하게 흐르는'][CHEONGAN_TO_ELEMENT[dayP.cg]]} 편이라고 봐요.`;
   document.getElementById('r-hour-hint').hidden = !!hourP;
   const iljuLink = document.getElementById('r-ilju-link');
-  if (iljuLink) iljuLink.textContent = `${iljuName}일주 자세히 보기`;
+  if (iljuLink) {
+    iljuLink.textContent = `${iljuName}일주 자세히 보기`;
+    if (BLOG_LINKS.ilju) { iljuLink.href = BLOG_LINKS.ilju + encodeURIComponent(iljuName); iljuLink.hidden = false; }
+  }
+  const fLink = document.getElementById('r-fortune-link');
+  if (fLink) fLink.href = BLOG_LINKS.fortuneList;
+  const gLink = document.getElementById('r-gpt-link');
+  if (gLink && BLOG_LINKS.gptGuide) { gLink.href = BLOG_LINKS.gptGuide; gLink.hidden = false; }
+  document.getElementById('r-element-day').textContent = ELEMENT_NAMES[CHEONGAN_TO_ELEMENT[dayP.cg]];
 
   // 사주 4주
   document.getElementById('r-pillars').innerHTML =
@@ -934,12 +965,13 @@ function calculate() {
     factorsEl.innerHTML = '';
   }
 
-  // 운세 (사주 상호작용 기반)
-  document.getElementById('r-fortune').textContent = saju.general;
-  document.getElementById('r-money').textContent   = saju.money;
-  document.getElementById('r-love').textContent    = saju.love;
-  document.getElementById('r-health').textContent  = saju.health;
-  document.getElementById('r-work').textContent    = saju.work;
+  // 운세 — 오늘 합충 톤에 맞춘 문구 (후속수정 2)
+  const tf = toneFortunes(rel.tone, pSeed);
+  document.getElementById('r-fortune').textContent = tf.general;
+  document.getElementById('r-money').textContent   = tf.money;
+  document.getElementById('r-love').textContent    = tf.love;
+  document.getElementById('r-health').textContent  = tf.health;
+  document.getElementById('r-work').textContent    = tf.work;
 
   // 럭키
   const color = luckyColors[pickIdx(pSeed+5, luckyColors)];
@@ -1174,6 +1206,57 @@ function showToast(msg) {
   el.classList.add('show');
   setTimeout(() => el.classList.remove('show'), 3000);
 }
+
+// ── 합충 톤에 맞춘 하위 운세 (후속수정 2 / 1안) ────────────────
+// 문제: 관계가 '무관계·평범한 날'인데 하위 항목이 전부 "빛나는 날"이라
+//       결과가 랜덤처럼 보였다. 톤별로 문구 세트를 분리해 실제로 연동한다.
+// analyzeSaju()는 계산 함수라 손대지 않는다. 톤 보정은 렌더 단계에서만.
+const TONE_FORTUNES = {
+  good: {
+    general: ['막혀 있던 게 하나 풀리는 흐름이에요. 사람 통해 실마리가 나옵니다.',
+              '연결이 잘 되는 날이라, 혼자 끙끙대던 걸 꺼내놓으면 답이 빨리 옵니다.'],
+    money:   ['들어올 게 있으면 오늘 정리되는 편이에요. 미뤄둔 정산부터 챙겨보세요.',
+              '나가는 것보다 들어오는 쪽에 유리한 흐름이에요. 받을 돈 얘기 꺼내기 무난합니다.'],
+    love:    ['말이 부드럽게 나가는 날이라 오해가 풀리기 쉬워요.',
+              '먼저 연락하면 반응이 좋은 편이에요. 미뤄둔 안부부터.'],
+    health:  ['컨디션이 올라오는 흐름이에요. 미뤄둔 운동을 다시 시작하기 좋습니다.',
+              '몸이 가벼운 편이라 활동량을 조금 늘려도 무리 없어요.'],
+    work:    ['같이 하는 일에서 성과가 나는 날이에요. 혼자 붙잡기보다 나눠보세요.',
+              '보고나 제안이 잘 통하는 흐름이에요. 미뤄둔 안건을 올려보세요.']
+  },
+  flat: {
+    general: ['특별한 굴곡 없는 날이에요. 하던 대로 하면 됩니다.',
+              '평범한 흐름이라 큰 기대도 걱정도 필요 없어요.'],
+    money:   ['들어오고 나가는 게 비슷한 날이에요. 큰 지출만 피하면 무난합니다.',
+              '금전은 조용한 편이에요. 굳이 오늘 결정할 일은 아니에요.'],
+    love:    ['무난한 하루예요. 억지로 뭘 만들기보다 편하게 지내세요.',
+              '관계에 변화는 크게 없어요. 평소 하던 만큼이면 충분합니다.'],
+    health:  ['평소 컨디션이에요. 무리만 안 하면 괜찮습니다.',
+              '몸 상태는 보통이에요. 잠만 제때 챙기세요.'],
+    work:    ['하던 일을 이어가기 좋은 날이에요. 새로 벌이진 마세요.',
+              '진도는 평소만큼 나갑니다. 마무리에 집중하면 남는 게 있어요.']
+  },
+  warn: {
+    general: ['부딪히기 쉬운 날이라 한 박자 늦게 반응하는 게 낫습니다.',
+              '평소보다 예민해질 수 있어요. 중요한 판단은 내일로 미뤄도 됩니다.'],
+    money:   ['충동적인 지출이 나오기 쉬운 날이에요. 큰 결제는 하루 두고 보세요.',
+              '돈 얘기로 부딪히기 쉬워요. 금액이 걸린 대화는 미루는 편이 낫습니다.'],
+    love:    ['말이 세게 나갈 수 있어요. 바로 답하기보다 시간을 두는 게 나아요.',
+              '사소한 걸로 어긋나기 쉬운 날이라, 반응을 한 번 걸러주세요.'],
+    health:  ['피로가 몰릴 수 있어요. 늦게까지 붙잡고 있지 마세요.',
+              '무리하면 바로 티가 나는 날이에요. 일찍 쉬는 게 이득입니다.'],
+    work:    ['의견 충돌이 생기기 쉬워요. 확정보다 논의로 남겨두세요.',
+              '계약이나 확답은 오늘 하지 않는 편이 낫습니다.']
+  }
+};
+
+function toneFortunes(tone, seed) {
+  const set = TONE_FORTUNES[tone] || TONE_FORTUNES.flat;
+  const pick = (arr, off) => arr[Math.abs(seed + off) % arr.length];
+  return { general: pick(set.general, 0), money: pick(set.money, 1), love: pick(set.love, 2),
+           health: pick(set.health, 3), work: pick(set.work, 4) };
+}
+
 // ══════════════════════════════════════════════════════════════
 // 오늘의 나 — 내 일주 지지 × 오늘 지지 (삼합·육합·충)
 // 전통 명리의 고정 규칙이라 클라이언트에서 계산 가능. 서버 불필요.
