@@ -420,7 +420,7 @@ select { appearance: none; background-image:
       </div>
 
       <nav class="links">
-        <!-- 일주별 글이 아직 없어 기본 숨김. BLOG_LINKS.ilju 에 URL을 넣으면 자동 노출된다. -->
+        <!-- 기본 숨김. BLOG_LINKS.ilju 가 채워져 있으면 렌더 시 자동 노출된다. -->
         <a id="r-ilju-link" href="#" target="_blank" rel="noopener" hidden>내 일주 자세히 보기</a>
         <a id="r-fortune-link" href="#" target="_blank" rel="noopener">오늘의 운세 전체 보기</a>
       </nav>
@@ -470,12 +470,13 @@ select { appearance: none; background-image:
 // ── 블로그 회수 링크 (URL 확정된 것만 노출) ───────────────────
 // fortuneList: 태그 목록 — 실호출로 글 존재 확인함(2026-08-04)
 // gptGuide:    "AI 사주 제대로 보는 법" — 실호출 확인(2026-08-04)
-// ilju:        일주별 글이 아직 없어 빈 문자열 → 링크 자동 숨김.
-//              글이 생기면 여기에 URL만 넣으면 바로 노출된다.
-//              (일주명이 뒤에 붙는 형태를 가정 — 예: '.../PostList...?tagName=' )
+// ilju:        "사주 일주 보는법과 60가지 성격 정리" — 실호출 확인(2026-08-05).
+//              60갑자 60종을 한 글에서 다루는 통합 글이라 일주명을 URL에 붙이지 않고
+//              그대로 연결한다. (예전엔 일주별 개별 글을 가정해 접미사를 붙였었다)
+//              빈 문자열로 두면 링크가 자동으로 숨겨진다.
 const BLOG_LINKS = {
   fortuneList: 'https://blog.naver.com/PostListByTagName.naver?blogId=pig_lifetime&tagName=%EC%98%A4%EB%8A%98%EC%9D%98%EC%9A%B4%EC%84%B8',
-  ilju:        '',
+  ilju:        'https://blog.naver.com/pig_lifetime/224368589318',
   gptGuide:    'https://blog.naver.com/pig_lifetime/224317701324'
 };
 
@@ -922,7 +923,8 @@ function calculate() {
   const iljuLink = document.getElementById('r-ilju-link');
   if (iljuLink) {
     iljuLink.textContent = `${iljuName}일주 자세히 보기`;
-    if (BLOG_LINKS.ilju) { iljuLink.href = BLOG_LINKS.ilju + encodeURIComponent(iljuName); iljuLink.hidden = false; }
+    // 통합 글(60일주 전체)이라 일주명을 URL에 붙이지 않는다
+    if (BLOG_LINKS.ilju) { iljuLink.href = BLOG_LINKS.ilju; iljuLink.hidden = false; }
   }
   const fLink = document.getElementById('r-fortune-link');
   if (fLink) fLink.href = BLOG_LINKS.fortuneList;
