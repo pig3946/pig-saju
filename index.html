@@ -1,276 +1,256 @@
 <!DOCTYPE html>
 <html lang="ko">
+<!-- pig-saju 개편판 2026-12-18 (화면 · 문구 · 링크). 절기 계산은 원본 방식 그대로이며 분 단위 표로 교체 예정 -->
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>오늘의 사주 운세 — 피그의 일상정리</title>
+<title>무료 사주 계산기 | 내 일주, 타고난 기운, 2027 재물운 순위 | 피그의 일상정리</title>
+<meta name="description" content="생년월일만 넣으면 사주 네 기둥과 타고난 기운(일간 오행), 2027년 재물운 순위가 바로 나와요. 가입과 결제 없이 무료예요.">
+<meta property="og:type" content="website">
+<meta property="og:title" content="무료 사주 계산기 | 내 기운과 2027 재물운 순위">
+<meta property="og:description" content="생년월일만 넣으면 일주와 타고난 기운, 2027년 재물운 순위가 바로 나와요. 가입 없이 무료.">
+<meta property="og:url" content="https://pig3946.github.io/pig-saju/">
+<meta name="theme-color" content="#1F2A5C">
 <link rel="stylesheet" as="style" crossorigin
   href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css" />
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Serif+KR:wght@600;900&display=swap">
 <style>
 /* ── 토큰 ─────────────────────────────────────────────────────
-   색 전략: Restrained — 뉴트럴 바탕 + 코발트 액센트.
-   그린(#2E9E5B 3.26:1)·앰버(#F6A609 1.94:1)는 본문 대비 미달이라
-   선·점에만 쓰고, 글자에는 다크 변형(green-ink/amber-ink)을 쓴다. */
+   블로그 강조색(남색 + 분홍)을 그대로 쓴다.
+   남색 = 뼈대(제목 · 버튼 · 표의 선), 분홍 = '내 것'(일주 도장 · 내 순위)에만.
+   분홍은 작은 글자 대비가 모자라 글자에는 pink-ink를 쓴다. */
 :root {
-  --bg:          #FAFAF8;
-  --surface:     #FFFFFF;
-  --line:        #E5E7E3;
-  --line-strong: #D2D6D1;
+  --paper:   #F3F4F8;
+  --surface: #FFFFFF;
+  --line:    #DDE0EA;
+  --line-strong: #C3C8D8;
 
-  --ink:      #16202E;   /* 15.7:1 */
-  --ink-sub:  #5A6472;   /*  5.7:1 */
-  --ink-mute: #858E9B;   /* 보조 라벨 전용, 본문 금지 */
+  --ink:      #151A2D;
+  --ink-sub:  #4A5268;
+  --ink-mute: #666E85;
 
-  --cobalt:      #1B4F9C;  /* 7.6:1 */
-  --cobalt-deep: #143C77;
-  --cobalt-tint: #EFF4FC;
+  --navy:      #1F2A5C;
+  --navy-deep: #151D44;
+  --navy-tint: #EEF0F8;
 
-  --green:     #2E9E5B;  /* 선·점 전용 */
-  --green-ink: #1E7A44;  /* 5.1:1 — 글자용 */
+  --pink:      #F0407A;
+  --pink-ink:  #BE1657;
+  --pink-tint: #FFF0F5;
 
-  --amber:     #F6A609;  /* 선·점 전용 */
-  --amber-ink: #8A5A00;  /* 5.7:1 — 글자용 */
-  --amber-tint:#FEF6E7;
+  --good: #1E7A44;
+  --warn: #9A5B00;
+  --warn-tint: #FFF6E3;
 
-  --s1: 8px; --s2: 12px; --s3: 16px; --s4: 24px; --s5: 32px; --s6: 48px;
-  --r:  10px; --r-sm: 6px;
+  /* 오행 점 색 (장식이 아니라 다섯 기운을 구분하는 표지) */
+  --el-0: #2F8F5B; --el-1: #D9423A; --el-2: #B7832F; --el-3: #6E7787; --el-4: #2B6CB8;
 
-  /* z 스케일 — 임의값 금지 */
-  --z-sticky: 100; --z-toast: 400;
+  --serif: 'Noto Serif KR', 'AppleMyungjo', 'Batang', serif;
+  --sans:  'Pretendard', -apple-system, 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif;
 
-  --ease: cubic-bezier(0.22, 1, 0.36, 1);
+  --r: 12px; --r-sm: 8px;
+  --z-toast: 400;
 }
-
 * { box-sizing: border-box; }
-/* hidden 속성은 어떤 author display 규칙보다 우선해야 한다.
-   .links a{display:flex}가 [hidden]을 덮어써서 숨긴 링크가 그대로 보이던 버그 수정. */
-[hidden] { display: none !important; }
 html { -webkit-text-size-adjust: 100%; }
 body {
-  margin: 0;
-  background: var(--bg);
-  color: var(--ink);
-  font-family: 'Pretendard', 'Pretendard Variable', -apple-system, BlinkMacSystemFont,
-               'Apple SD Gothic Neo', 'Malgun Gothic', system-ui, sans-serif;
-  font-size: 16px;
-  line-height: 1.65;
-  -webkit-font-smoothing: antialiased;
+  margin: 0; background: var(--paper); color: var(--ink);
+  font-family: var(--sans); font-size: 16px; line-height: 1.6;
+  word-break: keep-all; overflow-wrap: anywhere;
 }
+a { color: var(--navy); }
+:focus-visible { outline: 3px solid var(--pink); outline-offset: 2px; border-radius: 4px; }
+.wrap { max-width: 560px; margin: 0 auto; padding: 20px 16px 48px; }
 
-.wrap { max-width: 560px; margin: 0 auto; padding: var(--s4) var(--s3) var(--s6); }
-
-/* ── 헤더 ─────────────────────────────────────────────── */
-.hd { margin-bottom: var(--s4); }
+/* ── 머리 ─────────────────────────────────────────────── */
+.hd { padding: 8px 4px 20px; }
+.hd-top { display: flex; align-items: center; justify-content: space-between; margin-bottom: 14px; }
+.free {
+  display: inline-block; background: var(--navy); color: #fff;
+  font-size: 13px; font-weight: 700; padding: 3px 10px; border-radius: 999px;
+}
+.brand { font-size: 13.5px; font-weight: 600; color: var(--ink-sub); text-decoration: none; }
+.brand:hover { text-decoration: underline; }
 .hd h1 {
-  margin: 0 0 6px;
-  font-size: 24px; font-weight: 700; letter-spacing: -0.02em;
-  text-wrap: balance;
+  margin: 0; font-family: var(--serif); font-weight: 900;
+  font-size: clamp(30px, 8.4vw, 40px); line-height: 1.2; letter-spacing: -0.02em; color: var(--navy-deep);
 }
-.hd-sub {
-  margin: 0; font-size: 13px; color: var(--ink-sub);
-  display: flex; align-items: center; gap: 6px; flex-wrap: wrap;
-}
-.hd-sub::before {
-  content: ""; width: 6px; height: 6px; border-radius: 50%;
-  background: var(--green); flex: none;
+.hd-sub { margin: 10px 0 0; font-size: 16.5px; color: var(--ink-sub); }
+.trust { list-style: none; margin: 16px 0 0; padding: 0; display: grid; gap: 6px; }
+.trust li { position: relative; padding-left: 22px; font-size: 14.5px; color: var(--ink); }
+.trust li::before {
+  content: ''; position: absolute; left: 3px; top: 7px; width: 10px; height: 6px;
+  border-left: 2px solid var(--good); border-bottom: 2px solid var(--good); transform: rotate(-45deg);
 }
 
-/* ── 패널 (카드 중첩 금지: 패널 안에는 패널을 넣지 않는다) ── */
+/* ── 판 ───────────────────────────────────────────────── */
 .panel {
-  background: var(--surface);
-  border: 1px solid var(--line);
-  border-radius: var(--r);
-  padding: var(--s4);
-  margin-bottom: var(--s3);
+  background: var(--surface); border: 1px solid var(--line); border-radius: var(--r);
+  padding: 20px 18px; margin-bottom: 14px;
 }
+.h2 { margin: 0 0 4px; font-size: 19px; font-weight: 800; letter-spacing: -0.01em; color: var(--navy-deep); }
+.h2-note { margin: 0 0 14px; font-size: 13.5px; color: var(--ink-mute); }
 
 /* ── 입력 ─────────────────────────────────────────────── */
-.field { margin-bottom: var(--s4); }
-label {
-  display: block; margin-bottom: var(--s1);
-  font-size: 13px; font-weight: 600; color: var(--ink-sub);
-}
-.row3 { display: flex; gap: var(--s1); }
-.row3 input { flex: 1.4; min-width: 0; }
-.row3 select { flex: 1; min-width: 0; }
-
+.field { margin-bottom: 16px; }
+.field label { display: block; font-size: 14px; font-weight: 700; margin-bottom: 6px; }
+.row3 { display: grid; grid-template-columns: 1.15fr 1fr 1fr; gap: 8px; }
 input, select {
-  width: 100%; padding: 12px 13px;
-  font-family: inherit; font-size: 16px; color: var(--ink);
-  background: var(--surface);
-  border: 1px solid var(--line-strong); border-radius: var(--r-sm);
-  transition: border-color .15s var(--ease), box-shadow .15s var(--ease);
+  width: 100%; height: 48px; padding: 0 12px; font: inherit; color: var(--ink);
+  background: #fff; border: 1px solid var(--line-strong); border-radius: var(--r-sm);
 }
-input::placeholder { color: var(--ink-sub); opacity: 1; }  /* 4.5:1 유지 */
-input:hover, select:hover { border-color: var(--ink-mute); }
-input:focus-visible, select:focus-visible {
-  outline: none; border-color: var(--cobalt);
-  box-shadow: 0 0 0 3px rgba(27,79,156,0.15);
+input:focus, select:focus { border-color: var(--navy); }
+.hint { margin: 6px 0 0; font-size: 13px; color: var(--ink-sub); }
+.form-err {
+  margin: 0 0 12px; padding: 10px 12px; font-size: 14px; font-weight: 600;
+  color: var(--pink-ink); background: var(--pink-tint); border-radius: var(--r-sm);
 }
-select { appearance: none; background-image:
-  url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8'%3E%3Cpath d='M1 1l5 5 5-5' stroke='%235A6472' stroke-width='1.6' fill='none' stroke-linecap='round'/%3E%3C/svg%3E");
-  background-repeat: no-repeat; background-position: right 13px center; padding-right: 34px; }
-
-.hint { margin: var(--s1) 0 0; font-size: 12.5px; color: var(--ink-sub); }
-.hint b { color: var(--cobalt); font-weight: 600; }
-
-/* ── 버튼 ─────────────────────────────────────────────── */
-.actions { display: flex; gap: var(--s1); }
+.actions { display: grid; grid-template-columns: 1.6fr 1fr; gap: 8px; }
 .btn, .btn-ghost {
-  font-family: inherit; font-size: 15px; font-weight: 600;
-  padding: 13px 16px; border-radius: var(--r-sm); cursor: pointer;
-  transition: background-color .15s var(--ease), border-color .15s var(--ease), color .15s var(--ease);
+  height: 52px; border-radius: var(--r-sm); font: inherit; font-weight: 700; cursor: pointer;
 }
-.btn {
-  flex: 1.6; background: var(--cobalt); color: #fff; border: 1px solid var(--cobalt);
-}
-.btn:hover { background: var(--cobalt-deep); border-color: var(--cobalt-deep); }
-.btn:active { background: #10305F; }
-.btn-ghost {
-  flex: 1; background: transparent; color: var(--cobalt);
-  border: 1px solid var(--line-strong);
-}
-.btn-ghost:hover { border-color: var(--cobalt); background: var(--cobalt-tint); }
-.btn:focus-visible, .btn-ghost:focus-visible {
-  outline: 2px solid var(--cobalt); outline-offset: 2px;
-}
-.btn:disabled, .btn-ghost:disabled { opacity: .5; cursor: not-allowed; }
-.btn-ghost.sm { flex: none; font-size: 13px; padding: 9px 13px; }
+.btn { background: var(--navy); color: #fff; border: 1px solid var(--navy); font-size: 16.5px; }
+.btn:hover { background: var(--navy-deep); }
+.btn-ghost { background: #fff; color: var(--navy); border: 1px solid var(--line-strong); font-size: 15px; }
+.btn-ghost:hover { border-color: var(--navy); }
+.btn-ghost.sm { height: 40px; font-size: 14px; padding: 0 12px; }
 
-.tools { display: flex; gap: var(--s1); margin: -4px 0 var(--s3); }
-
-/* ── 궁합 (접힘) ──────────────────────────────────────── */
-.compat { display: none; margin-top: var(--s3); padding-top: var(--s3); border-top: 1px solid var(--line); }
-.compat.on { display: block; }
-.compat-row { display: flex; gap: var(--s1); }
-.compat-row input { flex: 2; }
-.compat-row .btn { flex: 1; }
-.compat-out { display: none; margin-top: var(--s2); }
+.compat { display: none; margin-top: 16px; padding-top: 16px; border-top: 1px solid var(--line); }
+.compat label { display: block; font-size: 14px; font-weight: 700; margin-bottom: 6px; }
+.compat-row { display: grid; grid-template-columns: 1fr auto; gap: 8px; }
+.compat-row .btn { padding: 0 20px; height: 48px; }
+.compat-out { display: none; margin-top: 12px; padding: 14px; background: var(--navy-tint); border-radius: var(--r-sm); }
 .compat-out.on { display: block; }
-.compat-stars { font-size: 20px; color: var(--amber); letter-spacing: 2px; }
-.compat-names { margin: 6px 0 2px; font-size: 14px; font-weight: 600; }
-.compat-desc { margin: 0; font-size: 13.5px; color: var(--ink-sub); }
+.compat-stars { font-size: 18px; color: var(--navy); letter-spacing: 2px; }
+.compat-names { margin: 4px 0; font-weight: 700; }
+.compat-desc { margin: 0; font-size: 14.5px; color: var(--ink-sub); }
 
-/* ── 1층: 핵심 ────────────────────────────────────────── */
-.birth { margin: 0 0 var(--s3); font-size: 13px; color: var(--ink-sub); }
-
-.pillars { display: grid; grid-template-columns: repeat(4, 1fr); gap: var(--s1); }
-.pillar { text-align: center; padding: var(--s2) 2px; border-radius: var(--r-sm); }
-.pillar-val {
-  font-size: 22px; font-weight: 700; letter-spacing: -0.01em;
-  color: var(--ink);
+/* ── 계산 결과: 네 기둥 ───────────────────────────────── */
+.birth { margin: 0 0 10px; font-size: 14.5px; color: var(--ink-sub); }
+.note {
+  margin: 0 0 12px; padding: 10px 12px; font-size: 14px; line-height: 1.55;
+  color: var(--warn); background: var(--warn-tint); border-radius: var(--r-sm);
 }
-.pillar-label { margin-top: 2px; font-size: 11.5px; color: var(--ink-mute); }
-.pillar.is-day { background: var(--cobalt-tint); }
-.pillar.is-day .pillar-val { color: var(--cobalt); font-size: 27px; }
-.pillar.is-day .pillar-label { color: var(--cobalt); font-weight: 600; }
-.pillar.is-empty .pillar-val { color: var(--ink-mute); font-size: 18px; font-weight: 500; }
-
-.verdict { margin: var(--s4) 0 4px; font-size: 19px; font-weight: 700; letter-spacing: -0.02em; }
-.verdict b { color: var(--cobalt); }
-.verdict-sub { margin: 0; font-size: 14.5px; color: var(--ink-sub); text-wrap: pretty; }
-
-.hour-hint {
-  margin-top: var(--s3); padding: var(--s2) var(--s3);
-  border: 1px dashed var(--line-strong); border-radius: var(--r-sm);
-  font-size: 13px; color: var(--ink-sub);
+.pillars {
+  display: grid; grid-template-columns: repeat(4, 1fr);
+  border-top: 2px solid var(--navy-deep); border-bottom: 1px solid var(--line-strong);
 }
-.ipchun {
-  margin-bottom: var(--s3); padding: var(--s2) var(--s3);
-  background: var(--amber-tint); border-radius: var(--r-sm);
-  font-size: 13px; color: var(--amber-ink); line-height: 1.6;
+.pillar { padding: 12px 4px 14px; text-align: center; border-left: 1px solid var(--line); }
+.pillar:first-child { border-left: 0; }
+.pillar-label { font-size: 12.5px; color: var(--ink-mute); font-weight: 600; }
+.pillar-val { font-family: var(--serif); font-weight: 900; font-size: clamp(24px, 7vw, 30px); line-height: 1.3; margin-top: 4px; }
+.pillar-han { font-family: var(--serif); font-size: 14px; color: var(--ink-mute); letter-spacing: 0.08em; }
+.pillar.is-empty .pillar-val { color: var(--ink-mute); }
+.pillar.is-empty .pillar-han { font-family: var(--sans); font-size: 11.5px; letter-spacing: 0; }
+/* 이 페이지의 한 가지 강조: 일주는 인주로 찍은 도장처럼 */
+.pillar.is-day {
+  position: relative; border-left: 0; margin: -8px 2px -6px; padding-top: 18px;
+  background: var(--pink-tint); border: 2.5px solid var(--pink); border-radius: 10px;
+  box-shadow: 0 0 0 3px #fff;
 }
-.wm { margin: var(--s4) 0 0; font-size: 11px; color: var(--ink-mute); }
+.pillar.is-day + .pillar { border-left: 0; }
+.pillar.is-day .pillar-label { color: var(--pink-ink); font-weight: 800; }
+.pillar.is-day .pillar-val { color: var(--pink-ink); font-size: clamp(28px, 8.4vw, 36px); }
+.pillar.is-day .pillar-han { color: var(--pink-ink); }
 
-/* ── 2층: 오늘의 나 ───────────────────────────────────── */
-.h2 {
-  margin: 0 0 var(--s3); font-size: 15px; font-weight: 700;
-  color: var(--ink); letter-spacing: -0.01em;
+.verdict { margin: 22px 0 0; font-size: 15px; color: var(--ink-sub); }
+.verdict b { color: var(--ink); }
+.gi { display: flex; align-items: center; gap: 12px; margin: 8px 0 0; }
+.gi-dot { width: 44px; height: 44px; border-radius: 50%; flex: none; }
+.gi-name { font-family: var(--serif); font-weight: 900; font-size: 30px; line-height: 1.1; }
+.gi-sub { font-size: 14px; color: var(--ink-sub); }
+.verdict-sub { margin: 10px 0 0; font-size: 15.5px; }
+.hour-hint { margin-top: 12px; font-size: 13.5px; color: var(--ink-sub); }
+.wm { margin: 14px 0 0; font-size: 12px; color: var(--ink-mute); }
+.tools { display: flex; gap: 8px; flex-wrap: wrap; margin: 0 0 14px; }
+.el-0 { background: var(--el-0); } .el-1 { background: var(--el-1); } .el-2 { background: var(--el-2); }
+.el-3 { background: var(--el-3); } .el-4 { background: var(--el-4); }
+
+/* ── 2027 재물운 순위 ─────────────────────────────────── */
+.w-me { margin: 0 0 14px; font-size: 17px; font-weight: 700; }
+.w-me em { font-style: normal; color: var(--pink-ink); }
+.rank { list-style: none; margin: 0; padding: 0; border-top: 2px solid var(--navy-deep); }
+.rank li {
+  display: grid; grid-template-columns: 58px 86px 1fr; align-items: center; gap: 6px;
+  padding: 11px 8px; border-bottom: 1px solid var(--line); font-size: 15px;
 }
-.today-line { margin: 0 0 var(--s2); font-size: 13px; color: var(--ink-sub); }
-.rel { padding: var(--s3) 0; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); }
-.rel-kind {
-  display: inline-block; margin-bottom: 6px;
-  font-size: 12px; font-weight: 700; letter-spacing: .02em;
+.rank .rk { font-weight: 800; color: var(--navy); }
+.rank .out .rk { color: var(--ink-mute); font-weight: 600; font-size: 13.5px; }
+.rank .el { display: flex; align-items: center; gap: 7px; font-weight: 700; }
+.rank .el small { font-weight: 500; color: var(--ink-mute); font-size: 13px; }
+.rank .dot { width: 10px; height: 10px; border-radius: 50%; flex: none; }
+.rank .why { font-size: 13.5px; color: var(--ink-sub); }
+.rank li.is-me { background: var(--pink-tint); box-shadow: inset 3px 0 0 var(--pink); }
+.rank li.is-me .rk, .rank li.is-me .why { color: var(--pink-ink); font-weight: 800; }
+.w-line { margin: 14px 0 0; font-size: 15.5px; }
+
+/* ── 오늘의 풀이 ─────────────────────────────────────── */
+.today-line { margin: 0 0 12px; font-size: 15px; color: var(--ink-sub); }
+.rel { padding: 14px; background: var(--navy-tint); border-radius: var(--r-sm); }
+.rel-kind { display: inline-block; font-size: 13.5px; font-weight: 800; }
+.rel-kind.good { color: var(--good); } .rel-kind.flat { color: var(--navy); } .rel-kind.warn { color: var(--warn); }
+.rel-line { margin: 4px 0 2px; font-weight: 700; }
+.rel-tip { margin: 0; font-size: 14.5px; color: var(--ink-sub); }
+.score { margin: 14px 0 4px; display: flex; flex-wrap: wrap; align-items: baseline; gap: 8px; }
+.score-stars { color: var(--navy); letter-spacing: 2px; font-size: 17px; }
+.score-txt { font-size: 14.5px; color: var(--ink-sub); }
+.fortunes { list-style: none; margin: 10px 0 0; padding: 0; }
+.fortunes li { display: grid; grid-template-columns: 78px 1fr; gap: 8px; padding: 10px 0; border-top: 1px solid var(--line); font-size: 15px; }
+.fortunes .k { font-weight: 700; color: var(--navy); }
+.small { margin: 10px 0 0; font-size: 13px; color: var(--ink-mute); }
+
+/* ── 블로그에서 이어 읽기 ─────────────────────────────── */
+.reads { list-style: none; margin: 10px 0 0; padding: 0; border-top: 1px solid var(--line); }
+.reads a {
+  display: block; padding: 13px 28px 13px 2px; border-bottom: 1px solid var(--line);
+  text-decoration: none; position: relative;
 }
-.rel-kind.good { color: var(--green-ink); }
-.rel-kind.warn { color: var(--amber-ink); }
-.rel-kind.flat { color: var(--ink-sub); }
-.rel-line { margin: 0 0 6px; font-size: 16px; font-weight: 600; letter-spacing: -0.01em; text-wrap: pretty; }
-.rel-tip  { margin: 0; font-size: 14px; color: var(--ink-sub); text-wrap: pretty; }
-
-.score { display: flex; align-items: baseline; gap: var(--s1); margin-top: var(--s3); }
-.score-stars { font-size: 17px; color: var(--amber); letter-spacing: 1px; }
-.score-txt { font-size: 13px; color: var(--ink-sub); }
-
-.fortunes { list-style: none; margin: var(--s3) 0 0; padding: 0; }
-.fortunes li {
-  display: grid; grid-template-columns: 62px 1fr; gap: var(--s2);
-  padding: 10px 0; border-top: 1px solid var(--line); font-size: 14px;
+.reads a::after {
+  content: ''; position: absolute; right: 8px; top: 50%; width: 8px; height: 8px;
+  border-right: 2px solid var(--navy); border-top: 2px solid var(--navy); transform: translateY(-50%) rotate(45deg);
 }
-.fortunes li:first-child { border-top: none; }
-.fortunes .k { color: var(--ink-mute); font-size: 12.5px; padding-top: 2px; }
-.fortunes .v { color: var(--ink); text-wrap: pretty; }
-
-.revisit { margin: var(--s3) 0 0; font-size: 12.5px; color: var(--ink-sub); }
-
-/* ── 3층: 더 알아보기 ─────────────────────────────────── */
-.oheng { margin-bottom: var(--s4); }
-.oheng-head { font-size: 14px; font-weight: 600; margin-bottom: 6px; }
-.oheng-desc { margin: 0; font-size: 14px; color: var(--ink-sub); text-wrap: pretty; }
-
-.links { display: flex; flex-direction: column; gap: 2px; margin-bottom: var(--s4); }
-.links a {
-  display: flex; justify-content: space-between; align-items: center; gap: var(--s2);
-  padding: 11px 0; border-top: 1px solid var(--line);
-  color: var(--cobalt); text-decoration: none; font-size: 14.5px; font-weight: 600;
+.reads a b { display: block; font-size: 16px; color: var(--navy-deep); }
+.reads a span { display: block; font-size: 13.5px; color: var(--ink-sub); }
+.reads a:hover b { text-decoration: underline; }
+.neighbor { margin: 14px 0 0; font-size: 14.5px; color: var(--ink-sub); }
+.more {
+  display: block; margin-top: 14px; padding: 13px 16px; text-align: center; text-decoration: none;
+  font-weight: 700; font-size: 15.5px; color: #fff; background: var(--navy); border-radius: var(--r-sm);
 }
-.links a:last-child { border-bottom: 1px solid var(--line); }
-.links a::after { content: "→"; color: var(--ink-mute); font-weight: 400; }
-.links a:hover { color: var(--cobalt-deep); }
-.links a:hover::after { color: var(--cobalt); }
+.more:hover { background: var(--navy-deep); }
+.inline-link { display: inline-block; margin-top: 10px; font-size: 15px; font-weight: 700; color: var(--navy); }
+.reads a .when { display: inline-block; margin-right: 6px; font-size: 12px; font-weight: 700; color: var(--pink-ink); }
 
-.basis {
-  padding: var(--s3); background: var(--bg);
-  border-radius: var(--r-sm); font-size: 13px; color: var(--ink-sub);
+/* ── 접는 칸 ─────────────────────────────────────────── */
+details.fold { margin-top: 14px; border-top: 1px solid var(--line); padding-top: 12px; }
+details.fold > summary { cursor: pointer; font-size: 14.5px; font-weight: 700; color: var(--navy); }
+details.fold[open] > summary { margin-bottom: 8px; }
+.fold ul { margin: 0; padding-left: 18px; font-size: 14px; color: var(--ink-sub); }
+.fold p { margin: 8px 0 0; font-size: 14px; color: var(--ink-sub); }
+details.panel > summary { cursor: pointer; font-size: 16px; font-weight: 800; color: var(--navy-deep); }
+details.panel[open] > summary { margin-bottom: 10px; }
+#promptPreview {
+  white-space: pre-wrap; font-size: 12px; color: var(--ink-sub); background: var(--paper);
+  padding: 12px; border-radius: var(--r-sm); max-height: 180px; overflow: auto; margin: 10px 0 0;
 }
-.basis-h { font-weight: 700; color: var(--ink); margin-bottom: 6px; font-size: 13px; }
-.basis ul { margin: 0; padding-left: 16px; }
-.basis li { margin-bottom: 3px; }
-.basis li::marker { color: var(--cobalt); }
 
-.disclaim { margin: var(--s3) 0 0; font-size: 12px; color: var(--ink-sub); line-height: 1.7; }
+/* ── 바닥 ─────────────────────────────────────────────── */
+.foot { margin-top: 22px; }
+.partner-lead { margin: 6px 0 0; font-size: 15px; color: var(--ink-sub); }
+.partner-lead a { font-weight: 700; white-space: nowrap; }
+.partner .ad-note { margin: 12px 0 0; font-size: 12.5px; color: var(--ink-mute); }
+.copy { margin: 18px 4px 0; font-size: 13px; color: var(--ink-mute); }
 
-.foot { margin-top: var(--s4); text-align: center; font-size: 12px; color: var(--ink-mute); }
-
-/* ── 토스트 ───────────────────────────────────────────── */
 .toast {
-  position: fixed; left: 50%; bottom: 24px; transform: translateX(-50%) translateY(8px);
-  z-index: var(--z-toast);
-  background: var(--ink); color: #fff; font-size: 14px;
-  padding: 11px 18px; border-radius: 999px;
-  opacity: 0; pointer-events: none;
-  transition: opacity .18s var(--ease), transform .18s var(--ease);
+  position: fixed; left: 50%; bottom: 24px; transform: translate(-50%, 20px);
+  background: var(--navy-deep); color: #fff; padding: 12px 18px; border-radius: 999px;
+  font-size: 14.5px; opacity: 0; pointer-events: none; z-index: var(--z-toast);
+  transition: opacity .2s, transform .2s; max-width: calc(100vw - 32px);
 }
-.toast.on { opacity: 1; transform: translateX(-50%) translateY(0); }
-
-/* ── 결과 등장: 기본이 보이는 상태 (숨김 게이팅 금지) ──── */
-#result[hidden] { display: none; }
-.reveal { animation: rise .28s var(--ease) both; }
-@keyframes rise { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
-
-@media (prefers-reduced-motion: reduce) {
-  *, *::before, *::after { animation-duration: .01ms !important; transition-duration: .01ms !important; }
-}
-
-@media (max-width: 380px) {
-  .wrap { padding: var(--s3) var(--s2) var(--s5); }
-  .panel { padding: var(--s3); }
-  .pillar-val { font-size: 19px; }
-  .pillar.is-day .pillar-val { font-size: 23px; }
-  .actions { flex-direction: column; }
-}
-
+.toast.show { opacity: 1; transform: translate(-50%, 0); }
+@media (prefers-reduced-motion: reduce) { .toast { transition: none; } }
+@media (max-width: 360px) { .rank li { grid-template-columns: 54px 84px 1fr; } }
 </style>
 
 <!-- Google Analytics -->
@@ -286,12 +266,22 @@ select { appearance: none; background-image:
 <div class="wrap">
 
   <header class="hd">
-    <h1>내 사주, 정확히 계산해드려요</h1>
-    <p class="hd-sub">한국천문연구원 만세력 기준 · 생년월일만 있으면 됩니다</p>
+    <div class="hd-top">
+      <span class="free">무료</span>
+      <a class="brand" href="https://blog.naver.com/pig_lifetime" target="_blank" rel="noopener" data-ga="blog_home_top">피그의 일상정리</a>
+    </div>
+    <h1>사주 계산기</h1>
+    <p class="hd-sub">생년월일을 넣으면 사주 네 기둥과 타고난 기운, 2027년 재물운 순위가 바로 나와요.</p>
+    <ul class="trust">
+      <li>가입과 결제 없이 끝까지 볼 수 있어요</li>
+      <li>생년월일은 이 기기에만 저장해요</li>
+      <li>띠는 입춘, 월은 절기를 기준으로 계산해요</li>
+    </ul>
   </header>
 
   <!-- ── 입력 ─────────────────────────────────────────── -->
-  <section class="panel" id="inputPanel">
+  <section class="panel" id="inputPanel" aria-label="생년월일 입력">
+    <p class="form-err" id="formErr" role="alert" hidden></p>
     <div class="field">
       <label for="year">생년월일 (양력)</label>
       <div class="row3">
@@ -324,29 +314,31 @@ select { appearance: none; background-image:
         <option value="10">술시 (19:00~21:00)</option>
         <option value="11">해시 (21:00~23:00)</option>
       </select>
-      <p class="hint">몰라도 괜찮아요. 시간이 없어도 <b>일주까지는 정확하게</b> 나옵니다.</p>
+      <p class="hint">몰라도 돼요. 일주와 내 기운, 재물운 순위는 시간 없이도 똑같이 나와요.</p>
     </div>
 
-    <div class="field">
+    <div class="field" id="genderField">
       <label for="gender">성별</label>
       <select id="gender">
         <option value="여성">여성</option>
         <option value="남성">남성</option>
         <option value="미입력">선택 안 함</option>
       </select>
+      <p class="hint">계산에는 쓰지 않아요. 아래 AI 질문을 만들 때만 들어가요.</p>
     </div>
 
     <div class="actions">
       <button class="btn" type="button" onclick="calculate()">내 사주 보기</button>
-      <button class="btn-ghost" type="button" onclick="toggleCompat()">궁합 보기</button>
+      <button class="btn-ghost" type="button" onclick="toggleCompat()">띠 궁합 보기</button>
     </div>
 
     <div class="compat" id="compatSection">
       <label for="compat-year">상대방 태어난 해</label>
       <div class="compat-row">
         <input type="number" id="compat-year" placeholder="1993" min="1940" max="2030" inputmode="numeric">
-        <button class="btn" type="button" onclick="calcCompat()">확인</button>
+        <button class="btn" type="button" onclick="calcCompat()">궁합 확인</button>
       </div>
+      <p class="hint">띠만 보는 궁합이에요. 상대가 1월이나 2월 초에 태어났다면 띠가 한 해 앞일 수 있어요.</p>
       <div class="compat-out" id="compatResult">
         <div class="compat-stars" id="c-stars"></div>
         <p class="compat-names" id="c-animals"></p>
@@ -358,17 +350,28 @@ select { appearance: none; background-image:
   <!-- ── 결과 ─────────────────────────────────────────── -->
   <div id="result" hidden>
 
-    <!-- 1층: 핵심 결론 -->
+    <!-- 1. 계산 결과 -->
     <section class="panel" id="cardCapture">
+      <h2 class="h2">내 사주 네 기둥</h2>
       <p class="birth" id="r-birth"></p>
-      <div class="ipchun" id="r-ipchun-note" hidden></div>
+      <div class="note" id="r-ipchun-note" hidden></div>
+      <div class="note" id="r-term-note" hidden></div>
       <div class="pillars" id="r-pillars"></div>
-      <p class="verdict">당신의 일주는 <b id="r-ilju"></b>입니다</p>
-      <p class="verdict-sub" id="r-ilju-line"></p>
-      <div class="hour-hint" id="r-hour-hint" hidden>
-        태어난 시간을 넣으면 시주까지 볼 수 있어요. 시간을 몰라도 나머지 세 기둥은 정확합니다.
+
+      <p class="verdict">일주는 <b id="r-ilju"></b>, 타고난 기운은</p>
+      <div class="gi">
+        <span class="gi-dot" id="r-gi-dot"></span>
+        <div>
+          <div class="gi-name" id="r-gi-name"></div>
+          <div class="gi-sub" id="r-gi-sub"></div>
+        </div>
       </div>
-      <p class="wm">pig3946.github.io/pig-saju · 피그의 일상정리</p>
+      <p class="verdict-sub" id="r-ilju-line"></p>
+      <a class="inline-link" id="r-ilju-link2" href="#" target="_blank" rel="noopener" data-ga="blog_ilju_top" hidden></a>
+      <div class="hour-hint" id="r-hour-hint" hidden>
+        태어난 시간을 넣으면 시주까지 나와요. 나머지 세 기둥은 지금 그대로예요.
+      </div>
+      <p class="wm">pig3946.github.io/pig-saju | 피그의 일상정리</p>
     </section>
 
     <div class="tools">
@@ -377,9 +380,49 @@ select { appearance: none; background-image:
       <button class="btn-ghost sm" type="button" onclick="resetSaved()">다른 사람 보기</button>
     </div>
 
-    <!-- 2층: 오늘의 나 -->
+    <!-- 2. 2027년 재물운 순위 -->
+    <section class="panel" id="wealthPanel">
+      <h2 class="h2">2027년 재물운 순위</h2>
+      <p class="h2-note">띠가 아니라 태어난 날의 기운으로 매긴 순위예요.</p>
+      <p class="w-me" id="w-me"></p>
+      <ol class="rank" id="w-rank">
+        <li data-el="0"><span class="rk">1위</span><span class="el"><i class="dot el-0"></i>나무 <small>목</small></span><span class="why">재물 글자, 낳는 글자 둘 다</span></li>
+        <li data-el="4"><span class="rk">2위</span><span class="el"><i class="dot el-4"></i>물 <small>수</small></span><span class="why">재물 글자</span></li>
+        <li data-el="1"><span class="rk">3위</span><span class="el"><i class="dot el-1"></i>불 <small>화</small></span><span class="why">재물을 낳는 글자</span></li>
+        <li data-el="2" class="out"><span class="rk">순위 밖</span><span class="el"><i class="dot el-2"></i>흙 <small>토</small></span><span class="why">재물 글자 없음</span></li>
+        <li data-el="3" class="out"><span class="rk">순위 밖</span><span class="el"><i class="dot el-3"></i>쇠 <small>금</small></span><span class="why">재물 글자 없음</span></li>
+      </ol>
+      <p class="w-line" id="w-line"></p>
+      <ul class="reads" id="w-links" hidden>
+        <li><a id="r-wealth-link" href="#" target="_blank" rel="noopener" data-ga="blog_wealth2027"><b>띠로 보면 순위가 달라져요</b><span>토끼띠와 돼지띠가 공동 1위, 띠별 재물 점수 글 보기</span></a></li>
+      </ul>
+      <details class="fold">
+        <summary>순위를 매긴 기준</summary>
+        <ul>
+          <li>2027년은 정미년이에요. 겉 글자는 정(丁, 불)과 미(未, 흙)예요.</li>
+          <li>사주에서 재물 글자는 내 기운이 이기는 기운이에요. 나무는 흙, 물은 불이 재물 글자예요.</li>
+          <li>오운돈 기준: 재물 글자가 들어오는지 먼저 보고, 같으면 재물을 낳는 글자를 봤어요.</li>
+          <li>정미년은 입춘인 2027년 2월 4일 10시 46분부터예요.</li>
+        </ul>
+        <p>일간과 그해 겉 글자만 본 순위예요. 사주 전체를 본 풀이가 아니고, 실제 돈이 들어오고 나가는 결과를 뜻하지 않아요.</p>
+      </details>
+    </section>
+
+    <!-- 3. 블로그에서 이어 읽기 (재물운 바로 아래) -->
+    <section class="panel" id="readsPanel">
+      <h2 class="h2">블로그에서 이어 읽기</h2>
+      <p class="h2-note">계산기에 다 담지 못한 풀이는 글로 정리해 뒀어요.</p>
+      <ul class="reads" id="r-reads">
+        <li><a id="r-ilju-link" href="#" target="_blank" rel="noopener" data-ga="blog_ilju" hidden></a></li>
+      </ul>
+      <a class="more" id="r-fortune-link" href="#" target="_blank" rel="noopener" data-ga="blog_fortune_latest">새로 올라온 운세 글 더 보기</a>
+      <p class="neighbor">새 글은 네이버 블로그 <a href="https://blog.naver.com/pig_lifetime" target="_blank" rel="noopener" data-ga="blog_home_mid">피그의 일상정리</a>에 올라와요. 이웃으로 추가해 두면 띠별 운세와 돈 계산 글을 놓치지 않아요.</p>
+    </section>
+
+    <!-- 4. 오늘의 풀이 -->
     <section class="panel">
-      <h2 class="h2">오늘의 나</h2>
+      <h2 class="h2">오늘의 풀이</h2>
+      <p class="h2-note">내 일주와 오늘 일진의 합과 충은 계산한 값이고, 풀이 문장은 재미로 봐 주세요.</p>
       <p class="today-line" id="r-today-line"></p>
 
       <div class="rel">
@@ -397,73 +440,66 @@ select { appearance: none; background-image:
         <li><span class="k">종합</span><span class="v" id="r-fortune"></span></li>
         <li><span class="k">금전</span><span class="v" id="r-money"></span></li>
         <li><span class="k">연애</span><span class="v" id="r-love"></span></li>
-        <li><span class="k">건강</span><span class="v" id="r-health"></span></li>
-        <li><span class="k">직장·학업</span><span class="v" id="r-work"></span></li>
-        <li><span class="k">럭키</span><span class="v" id="r-lucky"></span></li>
+        <li><span class="k">컨디션</span><span class="v" id="r-health"></span></li>
+        <li><span class="k">직장과 학업</span><span class="v" id="r-work"></span></li>
+        <li><span class="k">오늘의 행운</span><span class="v" id="r-lucky"></span></li>
       </ul>
-
-      <p class="revisit">내일 다시 오면 오늘 일진이 바뀌어 결과도 달라집니다.</p>
+      <p class="small" id="r-factors"></p>
+      <p class="small">오늘의 행운은 날짜와 생일로 뽑는 재미 요소예요. 내일은 일진이 바뀌어 풀이도 달라져요.</p>
     </section>
 
-    <!-- 3층: 더 알아보기 -->
-    <section class="panel">
-      <h2 class="h2">더 알아보기</h2>
-
-      <div class="oheng">
-        <div class="oheng-head">오행은 기준에 따라 둘로 봅니다</div>
-        <p class="oheng-desc" style="margin-bottom:8px">
-          <b style="color:var(--cobalt)">일간 기준 <span id="r-element-day"></span></b> &mdash; 나 자신을 나타내는 오행<br>
-          <b>연주(띠) 기준 <span id="r-element"></span></b> &mdash; 태어난 해의 오행
-        </p>
-        <p class="oheng-desc" id="r-element-desc"></p>
-        <p class="oheng-desc" id="r-factors" style="margin-top:6px"></p>
-      </div>
-
-      <nav class="links">
-        <!-- 기본 숨김. BLOG_LINKS.ilju 가 채워져 있으면 렌더 시 자동 노출된다. -->
-        <a id="r-ilju-link" href="#" target="_blank" rel="noopener" hidden>내 일주 자세히 보기</a>
-        <a id="r-fortune-link" href="#" target="_blank" rel="noopener">오늘의 운세 전체 보기</a>
-      </nav>
-
-      <div class="basis">
-        <div class="basis-h">계산 기준</div>
-        <ul>
-          <li>일주는 양력 날짜로 계산합니다 (60일 주기)</li>
-          <li>연주는 입춘을 기준으로 바뀝니다</li>
-          <li>월주는 24절기(태양 황경) 기준으로 나눕니다</li>
-          <li>검증: 1900~2050년 대조 완료</li>
-        </ul>
-      </div>
-
-      <p class="disclaim">
-        자시(23:00~01:00)에 태어난 경우, 유파에 따라 다음 날 일주로 보기도 합니다.
-        1948~1951년·1955~1960년·1987~1988년은 서머타임이 시행돼 시주 기준이 달라질 수 있어요.<br>
-        계산은 만세력 그대로지만, <b>성격·운세 해석은 전통 명리의 통설</b>이라 재미로 봐주세요.
-        중요한 결정은 전문가와 상담하시는 게 좋습니다.
+    <!-- 5. AI 질문 -->
+    <details class="panel" id="chatgptSection" hidden>
+      <summary>AI에게 더 길게 물어보기</summary>
+      <p style="font-size:14.5px;color:var(--ink-sub);margin:0 0 10px">
+        내 사주가 이미 채워진 질문이에요. 복사해서 ChatGPT 같은 AI 대화창에 붙여 넣으면 긴 풀이를 받을 수 있어요.
       </p>
+      <button class="btn-ghost sm" type="button" onclick="copyPrompt()">질문 복사</button>
+      <pre id="promptPreview"></pre>
+    </details>
 
-      <details id="chatgptSection" hidden>
-        <summary style="cursor:pointer;font-size:13.5px;color:var(--cobalt);font-weight:600;margin-top:16px">
-          ChatGPT로 더 자세히 풀어보기
-        </summary>
-        <p style="font-size:13px;color:var(--ink-sub);margin:8px 0">
-          내 사주가 채워진 프롬프트를 복사해 ChatGPT에 붙여넣으면 더 긴 해석을 받을 수 있어요.
+    <!-- 6. 계산 기준 -->
+    <details class="panel">
+      <summary>계산 기준과 한계</summary>
+      <div class="fold" style="border:0;margin:0;padding:0">
+        <ul>
+          <li>일주는 양력 날짜로 계산해요. 60일마다 되풀이돼요.</li>
+          <li>연주(띠)는 설날이 아니라 입춘에 바뀌어요.</li>
+          <li>월주는 24절기가 드는 날을 기준으로 나눠요.</li>
+          <li>넣을 수 있는 생일은 1940년부터 올해까지예요.</li>
+        </ul>
+        <p>
+          <b>내 기운은 일간 기준 <span id="r-element-day"></span></b>이에요.
+          태어난 해 천간의 오행은 <b id="r-element"></b>로 따로 있어요. 위 재물운 순위는 일간으로 봤어요.
+          <span id="r-element-desc" hidden></span>
         </p>
-        <button class="btn-ghost sm" type="button" onclick="copyPrompt()">프롬프트 복사</button>
-        <p style="margin:10px 0 0;font-size:13px">
-          <a id="r-gpt-link" href="#" target="_blank" rel="noopener"
-             style="color:var(--cobalt);font-weight:600" hidden>프롬프트 활용법은 여기에 정리해뒀어요 &rarr;</a>
+        <p>
+          절기가 바뀌는 날에 태어났다면 태어난 시각에 따라 월주가 달라질 수 있어요.
+          자시(23:00~01:00)에 태어난 경우 유파에 따라 다음 날 일주로 보기도 해요.
+          1948~1951년, 1955~1960년, 1987~1988년은 서머타임 때문에 시주 기준이 달라질 수 있어요.
         </p>
-        <pre id="promptPreview" style="white-space:pre-wrap;font-size:11.5px;color:var(--ink-sub);background:var(--bg);padding:12px;border-radius:6px;max-height:180px;overflow:auto;margin-top:10px"></pre>
-      </details>
+        <p>
+          네 기둥은 달력 계산 그대로예요. 성격과 운세 풀이는 전통 명리의 통설이라 재미로 봐 주세요.
+        </p>
+      </div>
+    </details>
+
+    <!-- 7. 제휴 안내: 결과를 다 본 뒤에만 보인다 -->
+    <section class="panel partner" id="partnerBox" hidden>
+      <h2 class="h2">더 자세한 내 사주 풀이 "용한사주(유료)"</h2>
+      <p class="partner-lead">용한사주는 여덟 글자를 다 넣은 내 풀이집을 웹툰 형식으로 보여 줘요. 2027년 달별 흐름까지 나오고, 결과를 본 뒤 질문도 2번 할 수 있어요.
+        <a id="partnerReview" href="#" target="_blank" rel="noopener" data-ga="blog_yonghan_review" hidden>피그의 후기 글 보기</a></p>
+      <a class="more" id="partnerLink" href="#" target="_blank" rel="sponsored noopener" data-ga="partner_yonghan">용한사주에서 자세히 보기 (3천 원 할인 쿠폰)</a>
+      <p class="ad-note">용한사주 체험단으로 받은 제휴 링크라서, 구매하면 일정 수수료를 피그가 받아요.</p>
     </section>
   </div>
 
-  <p class="foot">© 피그의 일상정리</p>
+  <footer class="foot">
+    <p class="copy">© 피그의 일상정리</p>
+  </footer>
 </div>
 
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
-
 
 <script>
 
@@ -477,8 +513,37 @@ select { appearance: none; background-image:
 const BLOG_LINKS = {
   fortuneList: 'https://blog.naver.com/PostListByTagName.naver?blogId=pig_lifetime&tagName=%EC%98%A4%EB%8A%98%EC%9D%98%EC%9A%B4%EC%84%B8',
   ilju:        'https://blog.naver.com/pig_lifetime/224368589318',
-  gptGuide:    'https://blog.naver.com/pig_lifetime/224317701324'
+  gptGuide:    'https://blog.naver.com/pig_lifetime/224317701324',
+  home:        'https://blog.naver.com/pig_lifetime',
+  // 띠 기준 2027 재물운 글. 발행 주소를 넣으면 재물운 칸 아래에 링크가 나타난다. 비워 두면 숨김.
+  wealth2027:  'https://blog.naver.com/pig_lifetime/224520160977',
+  // 운세 글이 최신순으로 나오는 목록 주소(카테고리 주소 등). 비워 두면 블로그 첫 화면으로 간다.
+  fortuneLatest: ''
 };
+
+// ── 블로그 칸에 보여 줄 최근 글. 새 글을 발행하면 여기 두세 줄만 바꾼다 ──────────
+const LATEST_POSTS = [
+  { when: '12월 17일', title: '2027 신년운세 무료로 보는 곳', sub: '로그인 없이 볼 수 있는 곳을 정리했어요', url: 'https://blog.naver.com/pig_lifetime/224519859213' },
+  { when: '12월 15일', title: '2027년 1월 띠별 운세', sub: '소의 달에 좋은 띠와 조심할 띠', url: 'https://blog.naver.com/pig_lifetime/224517709286' }
+];
+
+// AI 질문 칸(과 거기에만 쓰는 성별 칸)을 보일지. false 면 둘 다 숨긴다.
+const SHOW_AI_PROMPT = false;
+
+// ── 제휴 안내(맨 아래 한 칸). show 를 false 로 바꾸면 통째로 사라진다 ──────────
+const PARTNER = {
+  show: true,
+  url: 'https://yonghan-saju.com/b/pigyu3946',
+  review: 'https://blog.naver.com/pig_lifetime/224511588933'    // 피그의 후기 글. 비우면 링크 숨김
+};
+
+// ── 쉬운 이름 · 한자 ────────────────────────────────────────────
+const PLAIN    = ['나무','불','흙','쇠','물'];
+const EL_SHORT = ['목','화','토','금','수'];
+const CG_HANJA = '甲乙丙丁戊己庚辛壬癸';
+const JJ_HANJA = '子丑寅卯辰巳午未申酉戌亥';
+const JJ_EL    = [4,2,0,0,2,1,1,2,3,3,2,4];   // 지지의 대표 오행
+
 
 // ── 천간·지지·띠 ─────────────────────────────────────────────────
 const CHEONGAN = ['갑','을','병','정','무','기','경','신','임','계'];
@@ -531,7 +596,12 @@ const IPCHUN_DAY = {};
 for (let y = 1940; y <= 2030; y++) IPCHUN_DAY[y] = 4;
 [1940,1941,1943,1944,1945,1947,1948,1951,1952,1955,
  1956,1960,1964,1968,1972,1980].forEach(y => IPCHUN_DAY[y] = 5);
-[2017,2021,2025,2029].forEach(y => IPCHUN_DAY[y] = 3);
+[2021,2025,2029].forEach(y => IPCHUN_DAY[y] = 3);
+// 2026-12-18 고침. 한국표준시 절입 시각 기준:
+//   1976년 2/5 01:40 · 1984년 2/5 00:19 · 2017년 2/4 00:34 (자정 직후라 표가 하루 일렀음)
+//   1941 · 1945 · 1955년은 입춘이 그날 늦은 시각이라 날짜 단위로는 어느 값이든 하루의 일부가 틀린다.
+//   → 원래 값 유지. 분 단위 절기 표로 바꿀 때 함께 해결할 것.
+IPCHUN_DAY[1976] = 5; IPCHUN_DAY[1984] = 5; IPCHUN_DAY[2017] = 4;
 
 function getIpchunDate(year) {
   return new Date(year, 1, IPCHUN_DAY[year] || 4);
@@ -815,11 +885,11 @@ function analyzeSaju(myDayCheongan, myDayJiji, todayCG, todayJJ) {
 
 // ── 별점 메시지 ──────────────────────────────────────────────────
 const STAR_MSGS = [
-  '오늘은 조금 조심스러운 날이에요. 무리하지 말고 쉬어가세요.',
-  '보통보다 살짝 아쉬운 날이에요. 신중하게 행동하면 괜찮아요.',
-  '평범하지만 안정적인 하루예요. 꾸준히 나아가세요!',
-  '운이 좋은 날이에요. 적극적으로 움직이면 좋은 결과가 따라와요!',
-  '오늘은 최고의 날! 하고 싶은 일을 과감하게 도전해보세요! 🎉',
+  '조심스럽게 가는 날이에요. 무리한 약속은 미뤄도 돼요.',
+  '평소보다 살짝 아쉬운 날이에요. 천천히 확인하며 가면 괜찮아요.',
+  '평범하고 안정적인 날이에요. 하던 일을 이어가기 좋아요.',
+  '흐름이 좋은 날이에요. 미뤄 둔 일을 꺼내 보기 좋아요.',
+  '합이 잘 맞는 날이에요. 하고 싶던 일을 시작해 보기 좋아요.',
 ];
 
 // ── 럭키 데이터 ─────────────────────────────────────────────────
@@ -863,11 +933,17 @@ function calculate() {
   const day   = parseInt(document.getElementById('day').value);
   const hour  = parseInt(document.getElementById('hour').value);
 
-  if (!year || !month || !day) { alert('생년월일을 입력해주세요!'); return; }
+  if (!year || !month || !day) { formError('생년월일을 모두 넣어 주세요.'); return; }
   // 상한은 현재 연도 — 2025로 하드코딩돼 있어 2026년생을 못 넣던 문제 수정.
   // 입춘 테이블(getIpchunDate)이 1940~2030을 커버하므로 그 범위를 넘지 않게 잡는다.
   const MAX_Y = Math.min(new Date().getFullYear(), 2030);
-  if (year < 1940 || year > MAX_Y) { alert(`1940~${MAX_Y}년 사이로 입력해주세요.`); return; }
+  if (year < 1940 || year > MAX_Y) { formError(`태어난 해는 1940~${MAX_Y}년 사이로 넣어 주세요.`); return; }
+
+  const _bd = new Date(year, month - 1, day);
+  if (_bd.getMonth() !== month - 1 || _bd.getDate() !== day) { formError(`${year}년 ${month}월에는 ${day}일이 없어요. 날짜를 확인해 주세요.`); return; }
+  const _td = new Date(); _td.setHours(0, 0, 0, 0);
+  if (_bd > _td) { formError('아직 오지 않은 날짜예요. 생년월일을 확인해 주세요.'); return; }
+  formError('');
 
   // ── 입춘 기준 사주 연도 ─────────────────────────────────────────
   const sajuYear = getSajuYear(year, month, day);
@@ -916,30 +992,39 @@ function calculate() {
   document.getElementById('r-birth').textContent =
     `${year}년 ${month}월 ${day}일생 · ${ANIMAL_SHORT[yearJj]}띠 (${CHEONGAN[yearCg]}${JIJI[yearJj]}년)`;
   document.getElementById('r-ilju').textContent = iljuName;
+  const myEl = CHEONGAN_TO_ELEMENT[dayP.cg];
   document.getElementById('r-ilju-line').textContent =
-    `일간은 ${CHEONGAN[dayP.cg]} · ${ELEMENT_NAMES[CHEONGAN_TO_ELEMENT[dayP.cg]]} 기운이라, ` +
-    `${['차분하게 쌓아가는','열정이 앞서는','묵묵히 버티는','맺고 끊는','유연하게 흐르는'][CHEONGAN_TO_ELEMENT[dayP.cg]]} 편이라고 봐요.`;
+    `내 기운은 ${PLAIN[myEl]}(${EL_SHORT[myEl]})${['예요','이에요','이에요','예요','이에요'][myEl]}. ` +
+    `일간이 ${CHEONGAN[dayP.cg]}(${CG_HANJA[dayP.cg]})인 사람은 ` +
+    `${['차분하게 쌓아가는','열정이 앞서는','묵묵히 버티는','맺고 끊는','유연하게 흐르는'][myEl]} 편이라고 봐요.`;
   document.getElementById('r-hour-hint').hidden = !!hourP;
   const iljuLink = document.getElementById('r-ilju-link');
   if (iljuLink) {
-    iljuLink.textContent = `${iljuName}일주 자세히 보기`;
+    iljuLink.innerHTML = `<b>${iljuName}일주 성격 자세히 보기</b><span>60일주를 한 글에 정리해 뒀어요</span>`;
     // 통합 글(60일주 전체)이라 일주명을 URL에 붙이지 않는다
-    if (BLOG_LINKS.ilju) { iljuLink.href = BLOG_LINKS.ilju; iljuLink.hidden = false; }
+    if (BLOG_LINKS.ilju) {
+      iljuLink.href = BLOG_LINKS.ilju; iljuLink.hidden = false;
+      const top2 = document.getElementById('r-ilju-link2');
+      top2.textContent = `${iljuName}일주 성격, 블로그 글에서 자세히 보기`; top2.href = BLOG_LINKS.ilju; top2.hidden = false;
+    }
   }
   const fLink = document.getElementById('r-fortune-link');
-  if (fLink) fLink.href = BLOG_LINKS.fortuneList;
+  if (fLink) fLink.href = BLOG_LINKS.fortuneLatest || BLOG_LINKS.home;
   const gLink = document.getElementById('r-gpt-link');
   if (gLink && BLOG_LINKS.gptGuide) { gLink.href = BLOG_LINKS.gptGuide; gLink.hidden = false; }
   document.getElementById('r-element-day').textContent = ELEMENT_NAMES[CHEONGAN_TO_ELEMENT[dayP.cg]];
+  renderExtras(year, month, day, dayP);
 
   // 사주 4주
+  const pil = (cg, jj, lab, cls = '') =>
+    `<div class="pillar ${cls}"><div class="pillar-label">${lab}</div>` +
+    `<div class="pillar-val">${CHEONGAN[cg]}${JIJI[jj]}</div>` +
+    `<div class="pillar-han">${CG_HANJA[cg]}${JJ_HANJA[jj]}</div></div>`;
   document.getElementById('r-pillars').innerHTML =
-    `<div class="pillar"><div class="pillar-val">${CHEONGAN[yearCg]}${JIJI[yearJj]}</div><div class="pillar-label">년주</div></div>` +
-    `<div class="pillar"><div class="pillar-val">${CHEONGAN[monthCg]}${JIJI[monthJj]}</div><div class="pillar-label">월주</div></div>` +
-    `<div class="pillar is-day"><div class="pillar-val">${CHEONGAN[dayP.cg]}${JIJI[dayP.jj]}</div><div class="pillar-label">일주</div></div>` +
+    pil(yearCg, yearJj, '년주') + pil(monthCg, monthJj, '월주') + pil(dayP.cg, dayP.jj, '일주', 'is-day') +
     (hourP
-      ? `<div class="pillar"><div class="pillar-val">${CHEONGAN[hourP.cg]}${JIJI[hourP.jj]}</div><div class="pillar-label">시주</div></div>`
-      : `<div class="pillar is-empty"><div class="pillar-val">—</div><div class="pillar-label">시주</div></div>`);
+      ? pil(hourP.cg, hourP.jj, '시주')
+      : `<div class="pillar is-empty"><div class="pillar-label">시주</div><div class="pillar-val">—</div><div class="pillar-han">시간 미입력</div></div>`);
 
   // 오행
   document.getElementById('r-element').textContent      = ELEMENT_NAMES[elemIdx];
@@ -983,7 +1068,7 @@ function calculate() {
   const dir   = luckyDirs[pickIdx(pSeed+7,   luckyDirs)];
   const item  = luckyItems[pickIdx(pSeed+8,  luckyItems)];
   document.getElementById('r-lucky').textContent =
-    `럭키 컬러: ${color} | 럭키 숫자: ${num} | 방향: ${dir} | 오늘의 아이템: ${item}`;
+    `색은 ${color}, 숫자는 ${num}, 방향은 ${dir}, 아이템은 ${item}`;
 
   // ChatGPT 프롬프트 데이터 저장
   lastSajuData = {
@@ -996,10 +1081,10 @@ function calculate() {
     gender:       document.getElementById('gender')?.value || '미입력'
   };
   updatePromptPreview();
-  document.getElementById('chatgptSection').hidden = false;
+  document.getElementById('chatgptSection').hidden = !SHOW_AI_PROMPT;
 
   // GA4 이벤트
-  if (typeof gtag !== 'undefined') {
+  if (typeof gtag !== 'undefined' && !window.__pigsajuRestoring) {
     gtag('event', 'calculate_saju', {
       year_pillar: lastSajuData.yearPillar,
       day_pillar:  lastSajuData.dayPillar
@@ -1031,9 +1116,10 @@ function calcCompat() {
   const myDay     = parseInt(document.getElementById('day').value);
   const theirYear = parseInt(document.getElementById('compat-year').value);
 
-  if (!myYear || !myMonth || !myDay) { alert('먼저 내 생년월일을 입력하고 운세를 조회해주세요!'); return; }
-  if (!theirYear) { alert('상대방 태어난 해를 입력해주세요!'); return; }
+  if (!myYear || !myMonth || !myDay) { formError('내 생년월일을 먼저 넣어 주세요.'); return; }
+  if (!theirYear) { formError('상대방이 태어난 해를 넣어 주세요.'); return; }
 
+  formError('');
   const mySajuYear    = getSajuYear(myYear, myMonth, myDay);
   const theirSajuYear = getSajuYear(theirYear, 6, 15);
 
@@ -1055,14 +1141,16 @@ function calcCompat() {
 // ── 공유 ─────────────────────────────────────────────────────────
 function shareResult() {
   const stars = document.getElementById('r-stars') ? document.getElementById('r-stars').textContent : '';
+  const ilju = document.getElementById('r-ilju').textContent;
+  const gi   = document.getElementById('r-gi-name').textContent + ' ' + document.getElementById('r-gi-sub').textContent.split(',')[0];
+  const rank = document.getElementById('w-me').textContent;
   const text  =
-    `🔮 오늘의 사주 운세\n` +
-    `${lastAnimal}  ${stars}\n\n` +
-    `${lastFortune}\n\n` +
-    `✨ 내 생년월일로 운세 보기 👇\nhttps://pig3946.github.io/pig-saju/`;
+    `내 일주는 ${ilju}, 타고난 기운은 ${gi}\n` +
+    `${rank}\n\n` +
+    `무료 사주 계산기에서 내 기운 보기\nhttps://pig3946.github.io/pig-saju/`;
 
   if (navigator.share) {
-    navigator.share({ title: '오늘의 사주 운세', text }).catch(() => copyToClipboard(text));
+    navigator.share({ title: '무료 사주 계산기', text }).catch(() => copyToClipboard(text));
   } else {
     copyToClipboard(text);
   }
@@ -1071,7 +1159,7 @@ function shareResult() {
 function copyToClipboard(text) {
   if (navigator.clipboard) {
     navigator.clipboard.writeText(text).then(() =>
-      alert('운세가 클립보드에 복사됐어요!\n카카오톡에 붙여넣기 하세요 😊'));
+      showToast('복사했어요. 원하는 곳에 붙여 넣으세요'));
   } else {
     const ta = document.createElement('textarea');
     ta.value = text;
@@ -1079,7 +1167,7 @@ function copyToClipboard(text) {
     ta.select();
     document.execCommand('copy');
     document.body.removeChild(ta);
-    alert('운세가 클립보드에 복사됐어요!\n카카오톡에 붙여넣기 하세요 😊');
+    showToast('복사했어요. 원하는 곳에 붙여 넣으세요');
   }
 }
 
@@ -1087,12 +1175,17 @@ function copyToClipboard(text) {
 function buildPromptText() {
   if (!lastSajuData) return '';
   const d = lastSajuData;
+  const now = new Date();
+  const ry  = now.getMonth() === 11 ? now.getFullYear() + 1 : now.getFullYear();
+  const rcg = ((ry - 4) % 10 + 10) % 10, rjj = ((ry - 4) % 12 + 12) % 12;
+  const ryName = CHEONGAN[rcg] + JIJI[rjj], ryHan = CG_HANJA[rcg] + JJ_HANJA[rjj];
+  const ryEls  = CHEONGAN[rcg] + EL_SHORT[CHEONGAN_TO_ELEMENT[rcg]] + '·' + JIJI[rjj] + EL_SHORT[JJ_EL[rjj]];
   return `You are a sharp, witty Korean Saju (Four Pillars / 사주명리학) interpreter. Think of yourself as a perceptive friend who knows 명리학 deeply — honest, insightful, warm and fun to read. You interpret a chart that is ALREADY calculated. Never recompute it.
 
 # INPUT (pre-calculated — trust it, do not recalculate)
 Pillars: ${d.yearPillar} / ${d.monthPillar} / ${d.dayPillar} / ${d.hourPillar}
 Day Master: ${d.ilgan} (${d.ilganElement})
-Sex: ${d.gender} | Year to read: 2026 (丙午)
+Sex: ${d.gender} | Year to read: ${ry} (${ryHan})
 
 # 분석 방법 (정확도를 위해 이대로 따라줘)
 
@@ -1126,7 +1219,7 @@ Sex: ${d.gender} | Year to read: 2026 (丙午)
 
 🎴 [1] 첫인상 — 당신은 이런 사람 【확실한 영역】
 ${d.ilgan}의 본질로 이 사람을 재치있게 정의 (2~3문장).
-"이건 ${d.ilgan}이라는 글자의 기운이에요" 식으로 근거를 곁들여.
+"이건 ${josa(d.ilgan,'이라는','라는')} 글자의 기운이에요" 식으로 근거를 곁들여.
 
 🔥 [2] 강점 & 약점 【확실한 영역】
 ${d.ilgan} 특성을 기반으로:
@@ -1143,8 +1236,8 @@ ${d.ilgan} 특성을 기반으로:
 "당신은 ___를 추구하고 ___를 피하는 편이에요" 형태로 풀되, 왜 그렇게 보이는지 이유를 곁들여 (3~4문장).
 해석이 갈릴 수 있으면 솔직히 표시.
 
-🐎 [5] 2026년 병오년 흐름 【해석 영역】
-병화·오화가 ${d.ilgan}에게 주는 의미를 쉽게 풀어서 (위 십성 기준 적용).
+📅 [5] ${ry}년 ${ryName}년 흐름 【해석 영역】
+${ryEls}가 ${d.ilgan}에게 주는 의미를 쉽게 풀어서 (위 십성 기준 적용).
 - ✨ 올해 기회 1가지: 구체적으로 어떤 영역에서 어떻게.
 - ⚠️ 조심할 점 1가지: 어떤 상황을 주의하면 좋은지.
 균형있게, 좋은 것과 주의할 것 둘 다. 확실치 않으면 "올해는 이런 흐름으로 보여요" 정도로.
@@ -1182,7 +1275,7 @@ function copyPrompt() {
 
   if (navigator.clipboard && navigator.clipboard.writeText) {
     navigator.clipboard.writeText(text)
-      .then(() => showToast('✅ 복사 완료! ChatGPT에 붙여넣기 하세요 😊'))
+      .then(() => showToast('질문을 복사했어요. AI 대화창에 붙여 넣으세요'))
       .catch(() => fallbackCopy(text));
   } else {
     fallbackCopy(text);
@@ -1197,9 +1290,9 @@ function fallbackCopy(text) {
   ta.focus(); ta.select();
   try {
     document.execCommand('copy');
-    showToast('✅ 복사 완료! ChatGPT에 붙여넣기 하세요 😊');
+    showToast('질문을 복사했어요. AI 대화창에 붙여 넣으세요');
   } catch {
-    showToast('❌ 복사 실패 — 미리보기에서 직접 복사해주세요');
+    showToast('복사하지 못했어요. 아래 글을 직접 복사해 주세요');
   }
   document.body.removeChild(ta);
 }
@@ -1347,37 +1440,37 @@ function saveCard() {
   x.scale(S, S);
   const F = "'Pretendard','Apple SD Gothic Neo','Malgun Gothic',sans-serif";
 
-  x.fillStyle = '#FAFAF8'; x.fillRect(0, 0, W, H);
-  x.strokeStyle = '#E5E7E3'; x.lineWidth = 1; x.strokeRect(24.5, 24.5, W - 49, H - 49);
+  x.fillStyle = '#FFFFFF'; x.fillRect(0, 0, W, H);
+  x.strokeStyle = '#DDE0EA'; x.lineWidth = 1; x.strokeRect(24.5, 24.5, W - 49, H - 49);
 
-  x.fillStyle = '#5A6472'; x.font = `15px ${F}`; x.textAlign = 'left';
+  x.fillStyle = '#4A5268'; x.font = `15px ${F}`; x.textAlign = 'left';
   x.fillText(birth, 64, 92);
 
   const boxW = 148, gap = 14, totalW = pills.length * boxW + (pills.length - 1) * gap;
   let px = (W - totalW) / 2;
   pills.forEach(p => {
-    if (p.day) { x.fillStyle = '#EFF4FC'; x.fillRect(px, 140, boxW, 132); }
+    if (p.day) { x.fillStyle = '#FFF0F5'; x.fillRect(px, 140, boxW, 132); }
     x.textAlign = 'center';
-    x.fillStyle = p.day ? '#1B4F9C' : (p.val === '—' ? '#858E9B' : '#16202E');
+    x.fillStyle = p.day ? '#BE1657' : (p.val === '—' ? '#7A8298' : '#151A2D');
     x.font = `700 ${p.day ? 52 : 42}px ${F}`;
     x.fillText(p.val, px + boxW / 2, 215);
-    x.fillStyle = p.day ? '#1B4F9C' : '#858E9B';
+    x.fillStyle = p.day ? '#BE1657' : '#7A8298';
     x.font = `${p.day ? '600 ' : ''}17px ${F}`;
     x.fillText(p.lab, px + boxW / 2, 248);
     px += boxW + gap;
   });
 
   x.textAlign = 'left';
-  x.fillStyle = '#16202E'; x.font = `700 34px ${F}`;
-  x.fillText(`당신의 일주는 ${ilju}입니다`, 64, 348);
+  x.fillStyle = '#151A2D'; x.font = `700 34px ${F}`;
+  x.fillText(`내 일주는 ${ilju}`, 64, 348);
 
-  x.fillStyle = '#5A6472'; x.font = `19px ${F}`;
+  x.fillStyle = '#4A5268'; x.font = `19px ${F}`;
   wrapText(x, line, 64, 388, W - 128, 30);
 
-  x.strokeStyle = '#E5E7E3'; x.beginPath();
+  x.strokeStyle = '#DDE0EA'; x.beginPath();
   x.moveTo(64, H - 96); x.lineTo(W - 64, H - 96); x.stroke();
-  x.fillStyle = '#858E9B'; x.font = `16px ${F}`;
-  x.fillText('pig3946.github.io/pig-saju', 64, H - 62);
+  x.fillStyle = '#7A8298'; x.font = `16px ${F}`;
+  x.fillText('무료 사주 계산기  pig3946.github.io/pig-saju', 64, H - 62);
   x.textAlign = 'right';
   x.fillText('피그의 일상정리', W - 64, H - 62);
 
@@ -1402,6 +1495,94 @@ function wrapText(ctx, text, x0, y0, maxW, lh) {
 }
 
 document.addEventListener('DOMContentLoaded', restoreSaved);
+
+// ══════════════════════════════════════════════════════════════
+// 2026-12-18 개편에서 더한 것 (계산 함수는 건드리지 않는다)
+// ══════════════════════════════════════════════════════════════
+function formError(msg) {
+  const el = document.getElementById('formErr');
+  if (!el) return;
+  el.textContent = msg || '';
+  el.hidden = !msg;
+  if (msg) el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+}
+
+// 2027 정미년: 겉 글자 丁(불) · 未(흙).
+// 순위 기준(오운돈): 재물 글자(내 기운이 이기는 기운)가 들어오는지 먼저, 같으면 재물을 낳는 글자.
+// 오행 순서 0 나무 · 1 불 · 2 흙 · 3 쇠 · 4 물
+const WEALTH_2027 = [
+  { rank: 1, line: '2027년에는 재물 글자(흙)와 재물을 낳는 글자(불)가 둘 다 들어와요. 둘 다 들어오는 기운은 나무뿐이에요.' },
+  { rank: 3, line: '2027년에 재물 글자(쇠)는 들어오지 않지만, 재물을 낳는 글자(흙)가 들어와요.' },
+  { rank: 0, line: '2027년 글자는 나를 낳는 글자(불)와 나와 같은 글자(흙)예요. 재물 글자(물)는 들어오지 않아요.' },
+  { rank: 0, line: '2027년 글자는 나를 이기는 글자(불)와 나를 낳는 글자(흙)예요. 재물 글자(나무)는 들어오지 않아요.' },
+  { rank: 2, line: '2027년에는 재물 글자(불)가 들어와요.' }
+];
+const JIE_NAMES = { 0:'소한', 2:'입춘', 4:'경칩', 6:'청명', 8:'입하', 10:'망종', 12:'소서', 14:'입추', 16:'백로', 18:'한로', 20:'입동', 22:'대설' };
+
+function renderExtras(year, month, day, dayP) {
+  const el = CHEONGAN_TO_ELEMENT[dayP.cg];
+
+  // 타고난 기운 (일간의 오행)
+  document.getElementById('r-gi-dot').className = 'gi-dot el-' + el;
+  document.getElementById('r-gi-name').textContent = PLAIN[el];
+  document.getElementById('r-gi-sub').textContent =
+    `${ELEMENT_NAMES[el]}, 일간 ${CHEONGAN[dayP.cg]}(${CG_HANJA[dayP.cg]})`;
+
+  // 2027 재물운 순위
+  const w = WEALTH_2027[el];
+  const who = `${PLAIN[el]}(${EL_SHORT[el]})`;
+  document.getElementById('w-me').innerHTML = w.rank
+    ? `내 기운 ${who}${['는','은','은','는','은'][el]} <em>${w.rank}위</em>예요.`
+    : `내 기운 ${who}${['는','은','은','는','은'][el]} <em>순위 밖</em>이에요.`;
+  document.getElementById('w-line').textContent = w.line;
+  document.querySelectorAll('#w-rank li').forEach(li =>
+    li.classList.toggle('is-me', Number(li.dataset.el) === el));
+  if (BLOG_LINKS.wealth2027) {
+    document.getElementById('r-wealth-link').href = BLOG_LINKS.wealth2027;
+    document.getElementById('w-links').hidden = false;
+  }
+
+  // 절기가 드는 날에 태어난 경우: 시각에 따라 월주가 달라질 수 있음을 알린다
+  const note = document.getElementById('r-term-note');
+  let hit = '';
+  for (const qi in JIE_NAMES) {
+    const t = getTermDate(year, Number(qi));
+    if (t.getMonth() + 1 === month && t.getDate() === day) hit = JIE_NAMES[qi];
+  }
+  if (hit) {
+    note.textContent =
+      `태어난 날이 절기 ${josa(hit, '이', '가')} 드는 날이에요. 절기 시각보다 먼저 태어났다면 ` +
+      `월주${hit === '입춘' ? '와 연주' : ''}는 한 칸 앞일 수 있어요. 일주와 타고난 기운은 그대로예요.`;
+    note.hidden = false;
+  } else {
+    note.hidden = true;
+  }
+}
+
+document.addEventListener('DOMContentLoaded', () => {
+  // 블로그 칸의 최근 글
+  const reads = document.getElementById('r-reads');
+  LATEST_POSTS.forEach((p, i) => {
+    const li = document.createElement('li'), a = document.createElement('a');
+    a.href = p.url; a.target = '_blank'; a.rel = 'noopener'; a.dataset.ga = 'blog_post_' + (i + 1);
+    const b = document.createElement('b'), w = document.createElement('span'), s = document.createElement('span');
+    w.className = 'when'; w.textContent = p.when; b.append(w, p.title); s.textContent = p.sub;
+    a.append(b, s); li.append(a); reads.append(li);
+  });
+  // AI 질문을 끄면 성별 칸도 숨긴다 (성별은 그 질문에만 쓰인다)
+  if (!SHOW_AI_PROMPT) document.getElementById('genderField').hidden = true;
+  // 제휴 칸
+  if (PARTNER.show && PARTNER.url) {
+    document.getElementById('partnerLink').href = PARTNER.url;
+    if (PARTNER.review) { const r = document.getElementById('partnerReview'); r.href = PARTNER.review; r.hidden = false; }
+    document.getElementById('partnerBox').hidden = false;
+  }
+  // 어느 링크가 눌리는지 본다 (블로그 유입 · 제휴)
+  document.addEventListener('click', e => {
+    const a = e.target.closest('[data-ga]');
+    if (a && typeof gtag !== 'undefined') gtag('event', 'link_click', { link_name: a.dataset.ga });
+  });
+});
 
 </script>
 </body>
